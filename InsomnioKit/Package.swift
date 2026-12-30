@@ -51,7 +51,7 @@ let package = Package(
 		.target(name: "AutoStopTesting", dependencies: ["AutoStop"]),
 		.target(name: "ShortcutTesting", dependencies: ["Shortcut"]),
 		.testTarget(name: "CursorPatternTests", dependencies: ["CursorPattern"]),
-		.testTarget(name: "RuleStoreTests", dependencies: ["RuleStore"]),
+		.testTarget(name: "RuleStoreTests", dependencies: ["RuleStore", "TestSupport"]),
 		.testTarget(name: "AutoStopTests", dependencies: ["AutoStop", "TestSupport", "TimerSchedulerTesting"]),
 		.testTarget(name: "ScheduleTests", dependencies: ["Schedule", "ScheduleTesting", "RuleStoreTesting", "TestSupport"]),
 		.testTarget(name: "AppRulesTests", dependencies: ["AppRules", "AppRulesTesting", "RuleStoreTesting", "TestSupport"]),
