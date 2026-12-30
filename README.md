@@ -6,7 +6,7 @@ A macOS menu-bar utility that keeps your Mac awake by simulating user activity o
 
 - **Move Cursor** -- periodically moves the mouse in a configurable pattern (nudge, circle, zigzag, random) and returns it to its original position.
 - **Prevent Sleep** -- creates an IOKit power assertion to keep macOS awake without touching the cursor.
-- **Only when idle** -- skips activation while you are actively using your Mac.
+- **Only when idle** -- in Move Cursor mode, skips the movement while you are actively using your Mac.
 - **Pause on battery** -- automatically pauses when not plugged in to save battery.
 - **Auto-stop timer** -- stops after a chosen duration (30 min, 1h, 2h, 4h).
 - **Schedule rules** -- activate on specific days and time ranges, including overnight spans.
@@ -61,7 +61,7 @@ Dependencies are injected as protocols. Concrete implementations are created in 
 
 ## Testing
 
-All business logic is covered by **Swift Testing** (`@Test`, `@Suite`). Tests use spy and stub doubles -- no real infrastructure is involved.
+Tests use **Swift Testing** (`@Test`) with spy and stub doubles. The rule store tests use temporary `UserDefaults` suites.
 
 ```bash
 swift test --package-path InsomnioKit
@@ -83,7 +83,7 @@ cd Insomnio
 open Insomnio.xcodeproj
 ```
 
-Select the **Insomnio** scheme and run (Cmd+R).
+The project is set to the author's Apple team. To run it, open **Signing & Capabilities** of the **Insomnio** target and choose your own team, or **Sign to Run Locally**. Then select the **Insomnio** scheme and run (Cmd+R).
 
 ## License
 
