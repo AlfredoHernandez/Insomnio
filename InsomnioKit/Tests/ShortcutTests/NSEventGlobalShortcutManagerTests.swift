@@ -58,11 +58,23 @@ struct NSEventGlobalShortcutManagerTests {
 		let (sut, monitor) = makeSUT()
 		sut.registerShortcut {}
 		sut.unregisterShortcut()
-		let removeCountAfterFirst = monitor.receivedMessages.count(where: { if case .remove = $0 { true } else { false } })
+		let removeCountAfterFirst = monitor.receivedMessages.count(where: {
+			if case .remove = $0 {
+				true
+			} else {
+				false
+			}
+		})
 
 		sut.unregisterShortcut()
 
-		let removeCountAfterSecond = monitor.receivedMessages.count(where: { if case .remove = $0 { true } else { false } })
+		let removeCountAfterSecond = monitor.receivedMessages.count(where: {
+			if case .remove = $0 {
+				true
+			} else {
+				false
+			}
+		})
 		#expect(removeCountAfterFirst == removeCountAfterSecond)
 	}
 

@@ -62,7 +62,9 @@ public final nonisolated class KeyEventMonitorSpy: KeyEventMonitor, @unchecked S
 		lock.withLock {
 			_receivedMessages.append(.addGlobal)
 			_globalHandler = handler
-			if _stubbedGlobalReturnsNil { return nil }
+			if _stubbedGlobalReturnsNil {
+				return nil
+			}
 			let token = Token()
 			_globalToken = token
 			return token
@@ -73,7 +75,9 @@ public final nonisolated class KeyEventMonitorSpy: KeyEventMonitor, @unchecked S
 		lock.withLock {
 			_receivedMessages.append(.addLocal)
 			_localHandler = handler
-			if _stubbedLocalReturnsNil { return nil }
+			if _stubbedLocalReturnsNil {
+				return nil
+			}
 			let token = Token()
 			_localToken = token
 			return token
