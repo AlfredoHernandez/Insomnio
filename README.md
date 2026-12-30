@@ -25,18 +25,22 @@ A macOS menu-bar utility that keeps your Mac awake by simulating user activity o
 
 ## Architecture
 
-The project follows a **Clean Architecture** pattern with clear separation between domain and platform layers:
+The app target holds the UI and connects the parts. The logic lives in the `InsomnioKit` Swift package, with one module for each feature:
 
 ```
-Insomnio/
-  <Feature>/Feature/        -- Protocols and models (zero platform imports)
-  <Feature>/Infrastructure/ -- Concrete implementations (CoreGraphics, IOKit, etc.)
+Insomnio/                   -- App target
   UI/                       -- SwiftUI views and view modifiers
+  Intents/                  -- App Intents for Shortcuts
   AppDependencies.swift     -- Composition Root
   AppCoordinator.swift      -- App startup and navigation
+InsomnioKit/
+  Sources/<Module>/         -- Protocols, models and platform implementations
+  Sources/<Module>Testing/  -- Test doubles for a module
+  Tests/<Module>Tests/      -- Module tests
+InsomnioTests/              -- App target tests
 ```
 
-Every dependency is injected as a protocol. Infrastructure implementations are created only in the Composition Root (`AppDependencies.create()`).
+Dependencies are injected as protocols. Concrete implementations are created in the Composition Root (`AppDependencies.create()`).
 
 ### Feature modules
 
@@ -51,21 +55,31 @@ Every dependency is injected as a protocol. Infrastructure implementations are c
 | **CursorPattern** | Strategy pattern with four cursor movement implementations |
 | **Shortcut** | Global keyboard shortcut registration |
 | **LaunchAtLogin** | Launch-at-login via SMAppService |
+| **AccessibilityPermission** | Checks and requests the Accessibility permission |
+| **AutoUpdate** | App updates with Sparkle |
+| **TimerScheduler** | Timer abstraction, so tests control time |
 
 ## Testing
 
 All business logic is covered by **Swift Testing** (`@Test`, `@Suite`). Tests use spy and stub doubles -- no real infrastructure is involved.
 
 ```bash
-xcodebuild test -scheme Insomnio -destination 'platform=macOS'
+swift test --package-path InsomnioKit
 ```
+
+```bash
+xcodebuild test -project Insomnio.xcodeproj -scheme Insomnio -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+```
+
+The first command runs the package tests. The second one runs the app tests.
 
 Memory leak tracking is included via an `assertNoLeaks` helper that uses `autoreleasepool` and weak references.
 
 ## Building
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/AlfredoHernandez/Insomnio.git
+cd Insomnio
 open Insomnio.xcodeproj
 ```
 
@@ -73,4 +87,4 @@ Select the **Insomnio** scheme and run (Cmd+R).
 
 ## License
 
-Copyright 2026 Jesus Alfredo Hernandez Alarcon. All rights reserved.
+Insomnio is available under the [MIT license](LICENSE).
