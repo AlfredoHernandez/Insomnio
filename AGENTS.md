@@ -10,5 +10,5 @@ A macOS menu bar app that keeps the Mac awake.
 - Slow tests: `xcodebuild test -project Insomnio.xcodeproj -scheme Insomnio -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO`
 - Skip tests for: `README.md`
 - Format: `../../scripts/swift-format.sh <file.swift>...`
-- Tickets: plane
+- Tickets: plane, project INS
 - CI: github-actions
