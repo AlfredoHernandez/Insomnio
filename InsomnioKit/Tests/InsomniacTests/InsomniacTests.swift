@@ -231,9 +231,7 @@ struct InsomniacTests {
 		sut.start()
 
 		#expect(sut.isActive == true)
-		let scheduleCount = timerScheduler.receivedMessages.count(where: {
-			if case .schedule = $0 { return true }; return false
-		})
+		let scheduleCount = timerScheduler.receivedMessages.count(where: { if case .schedule = $0 { true } else { false } })
 		#expect(scheduleCount == 1)
 	}
 

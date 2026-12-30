@@ -53,7 +53,11 @@ struct OptionsSection: View {
 			"launch_at_login_error_title",
 			isPresented: Binding(
 				get: { launchAtLoginError != nil },
-				set: { if !$0 { launchAtLoginError = nil } },
+				set: {
+					if !$0 {
+						launchAtLoginError = nil
+					}
+				},
 			),
 			presenting: launchAtLoginError,
 		) { _ in
