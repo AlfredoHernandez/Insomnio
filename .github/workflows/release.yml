@@ -22,18 +22,18 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 60
     env:
-      # Keep in step with ci.yml: releases must use the Xcode that was tested.
+      # Same as ci.yml.
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Resolve SPM packages (populates Sparkle artifacts)
         working-directory: InsomnioKit
         run: swift build --target AutoUpdate
 
       - name: Import Developer ID signing certificate
-        uses: apple-actions/import-codesign-certs@63fff01cd422d4b7b855d40ca1e9d34d2de9427d # v3.0.0
+        uses: apple-actions/import-codesign-certs@288b8ec97b82c66b6f2a6baaf7acc8dfbcbe331c # v7.2.0
         with:
           p12-file-base64: ${{ secrets.DEVELOPER_ID_CERT_P12_BASE64 }}
           p12-password: ${{ secrets.DEVELOPER_ID_CERT_P12_PASSWORD }}
@@ -59,7 +59,7 @@ jobs:
         run: ./scripts/generate_appcast.sh build
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: |
             build/Insomnio-*.zip
