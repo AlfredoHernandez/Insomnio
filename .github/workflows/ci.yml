@@ -18,7 +18,7 @@ concurrency:
 jobs:
   test:
     name: Build & Test
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 30
     env:
       # Keep in step with release.yml: releases must use the Xcode that was tested.
@@ -39,7 +39,7 @@ jobs:
           path: |
             .spm
             InsomnioKit/.build
-          key: spm-${{ runner.os }}-xcode26.6-${{ hashFiles('InsomnioKit/Package.swift', '**/Package.resolved') }}
+          key: spm-${{ runner.os }}-${{ runner.arch }}-xcode26.6-${{ hashFiles('InsomnioKit/Package.swift', '**/Package.resolved') }}
 
       - name: Build & Test
         run: |
