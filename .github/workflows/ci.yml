@@ -39,7 +39,7 @@ jobs:
           path: |
             .spm
             InsomnioKit/.build
-          key: spm-${{ runner.os }}-${{ runner.arch }}-xcode26.6-${{ hashFiles('InsomnioKit/Package.swift', '**/Package.resolved') }}
+          key: spm-${{ runner.os }}-${{ runner.arch }}-${{ env.DEVELOPER_DIR }}-${{ hashFiles('InsomnioKit/Package.swift', '**/Package.resolved') }}
 
       - name: Build & Test
         run: |
