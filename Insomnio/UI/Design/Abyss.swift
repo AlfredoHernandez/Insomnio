@@ -7,16 +7,16 @@ import SwiftUI
 
 /// The colors of the app. A screen takes them by what they mean and makes none of its own.
 nonisolated enum Abyss {
-	/// Behind the whole window.
 	static let deep = NSColor(light: 0xF4F8FF, dark: 0x10172D)
 	static let card = NSColor(light: 0xFFFFFF, dark: 0xFFFFFF, lightAlpha: 0.72, darkAlpha: 0.06)
 	static let cardEdge = NSColor(light: 0x0A3A5A, dark: 0x9FE8FF, lightAlpha: 0.10, darkAlpha: 0.10)
-	static let surfaceLight = NSColor(light: 0xCDF3E9, dark: 0x15505C)
-	static let twilight = NSColor(light: 0xD5E4FF, dark: 0x10294A)
+	static let surfaceLight = NSColor(light: 0xCDF3E9, dark: 0x15505C, lightAlpha: 0.75, darkAlpha: 0.6)
+	static let twilight = NSColor(light: 0xD5E4FF, dark: 0x10294A, lightAlpha: 0.8, darkAlpha: 0.8)
 	/// Turquoise in dark. In light it is a deep green, because turquoise cannot be read on white.
 	static let accent = NSColor(light: 0x096C5B, dark: 0x4DE1C1)
 	/// Has white text on it, so it is the same in light and dark.
 	static let accentFill = NSColor(light: 0x096C5B, dark: 0x096C5B)
+	static let wash = NSColor(light: 0x1FB597, dark: 0x4DE1C1, lightAlpha: 0.14, darkAlpha: 0.14)
 	static let textSecondary = NSColor(light: 0x4A5568, dark: 0xA9B4CC)
 	static let warning = NSColor(light: 0x9E4D00, dark: 0xFFB454)
 	static let danger = NSColor(light: 0xAF1F29, dark: 0xFF9490)

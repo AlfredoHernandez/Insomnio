@@ -10,15 +10,21 @@ struct AbyssContrastTests {
 	private nonisolated static let looks: [NSAppearance.Name] = [.aqua, .darkAqua]
 
 	@Test(arguments: looks)
-	func `Every text color reads over the window and over a card`(look: NSAppearance.Name) throws {
+	func `Every text color reads over the window, its lights and its washes`(look: NSAppearance.Name) throws {
 		let appearance = try #require(NSAppearance(named: look))
-		let window = rgb(Abyss.deep, in: appearance)
-		let card = blend(rgb(Abyss.card, in: appearance), over: window)
+		let deep = rgb(Abyss.deep, in: appearance)
+		let windows = [deep] + [Abyss.surfaceLight, Abyss.twilight].map { blend(rgb($0, in: appearance), over: deep) }
 
-		for (name, color) in Abyss.textColors {
-			let text = rgb(color, in: appearance)
-			#expect(contrast(text, window) >= 4.5, "\(name) over the window")
-			#expect(contrast(text, card) >= 4.5, "\(name) over a card")
+		for window in windows {
+			let card = blend(rgb(Abyss.card, in: appearance), over: window)
+			let wash = blend(rgb(Abyss.wash, in: appearance), over: card)
+
+			for (name, color) in Abyss.textColors {
+				let text = rgb(color, in: appearance)
+				#expect(contrast(text, window) >= 4.5, "\(name) over the window")
+				#expect(contrast(text, card) >= 4.5, "\(name) over a card")
+			}
+			#expect(contrast(rgb(Abyss.accent, in: appearance), wash) >= 4.5, "accent over its wash")
 		}
 	}
 

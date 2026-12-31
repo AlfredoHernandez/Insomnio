@@ -10,13 +10,12 @@ enum Corner {
 	static let large: CGFloat = 22
 }
 
-/// The light of the surface over deep water, behind a whole window.
 struct WindowBackdrop: View {
 	var body: some View {
 		ZStack {
 			Color(nsColor: Abyss.deep)
-			RadialGradient(colors: [Color(nsColor: Abyss.surfaceLight).opacity(0.75), .clear], center: .topLeading, startRadius: 0, endRadius: 900)
-			RadialGradient(colors: [Color(nsColor: Abyss.twilight).opacity(0.8), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 620)
+			RadialGradient(colors: [Color(nsColor: Abyss.surfaceLight), .clear], center: .topLeading, startRadius: 0, endRadius: 900)
+			RadialGradient(colors: [Color(nsColor: Abyss.twilight), .clear], center: .bottomTrailing, startRadius: 0, endRadius: 620)
 		}
 		.ignoresSafeArea()
 	}
@@ -41,7 +40,6 @@ extension View {
 			.frame(maxWidth: .infinity)
 	}
 
-	/// The colors of the app for a window, a popover or a sheet.
 	func abyssRoot() -> some View {
 		tint(.abyssAccent)
 			.background { WindowBackdrop() }
@@ -66,7 +64,6 @@ extension View {
 	}
 }
 
-/// The small title over a group, in capitals.
 struct SectionTitle: View {
 	let title: LocalizedStringKey
 	var systemImage: String?
@@ -93,7 +90,6 @@ struct SectionTitle: View {
 	}
 }
 
-/// A setting with its explanation at the left and its switch at the right.
 struct SwitchRow: View {
 	let title: LocalizedStringKey
 	var detail: LocalizedStringKey?
