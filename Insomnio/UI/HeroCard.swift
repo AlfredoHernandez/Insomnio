@@ -5,7 +5,6 @@
 import Insomniac
 import SwiftUI
 
-/// What the app is doing now, and the button that changes it.
 struct HeroCard: View {
 	@Bindable var insomniac: Insomniac
 

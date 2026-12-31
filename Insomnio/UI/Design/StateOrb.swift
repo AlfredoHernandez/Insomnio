@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-/// The light that says whether the Mac is kept awake. It does not repeat any animation, to save CPU.
+/// No repeating animation, to save CPU.
 struct StateOrb: View {
 	let isActive: Bool
 	var size: CGFloat = 64

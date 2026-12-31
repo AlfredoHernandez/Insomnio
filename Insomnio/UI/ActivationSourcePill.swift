@@ -5,7 +5,6 @@
 import Insomniac
 import SwiftUI
 
-/// Who turned the app on.
 struct ActivationSourcePill: View {
 	let source: Insomniac.ActivationSource
 
