@@ -22,13 +22,8 @@ struct InsomnioView: View {
 
 	var body: some View {
 		NavigationSplitView {
-			List(SettingsDestination.allCases, id: \.self, selection: $selection) { destination in
-				Label(destination.title, systemImage: destination.systemImage)
-					.padding(.vertical, 4)
-			}
-			.scrollContentBackground(.hidden)
-			.navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 220)
-			.toolbar(removing: .sidebarToggle)
+			Sidebar(selection: $selection, isActive: insomniac.isActive)
+				.navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 220)
 		} detail: {
 			VStack(alignment: .leading, spacing: 0) {
 				AccessibilityPermissionBanner(checker: accessibilityPermissionChecker)
