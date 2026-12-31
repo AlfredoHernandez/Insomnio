@@ -8,6 +8,8 @@ import SwiftUI
 struct KeepAwakeSettingsView: View {
 	@Bindable var insomniac: Insomniac
 
+	@Environment(\.accessibilityReduceMotion) private var reduceMotion
+
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 14) {
@@ -24,7 +26,7 @@ struct KeepAwakeSettingsView: View {
 			}
 			.page()
 		}
-		.animation(.default, value: insomniac.mode)
+		.animation(reduceMotion ? nil : .default, value: insomniac.mode)
 	}
 }
 
