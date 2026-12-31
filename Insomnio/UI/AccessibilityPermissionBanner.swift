@@ -17,26 +17,31 @@ struct AccessibilityPermissionBanner: View {
 	var body: some View {
 		Group {
 			if !isGranted {
-				CardView {
-					VStack(alignment: .leading, spacing: 8) {
-						HStack(spacing: 8) {
-							Image(systemName: "exclamationmark.triangle.fill")
-								.foregroundStyle(.yellow)
-							Text("accessibility_banner_title")
-								.font(.headline)
-						}
+				HStack(spacing: 10) {
+					Image(systemName: "exclamationmark.triangle.fill")
+						.foregroundStyle(.abyssWarning)
+
+					VStack(alignment: .leading, spacing: 2) {
+						Text("accessibility_banner_title")
+							.font(.headline)
 						Text("accessibility_banner_message")
 							.font(.callout)
-							.foregroundStyle(.secondary)
-							.fixedSize(horizontal: false, vertical: true)
-						Button {
-							checker.promptForPermission()
-						} label: {
-							Text("accessibility_banner_button")
-						}
-						.controlSize(.small)
+							.foregroundStyle(.abyssSecondary)
 					}
+
+					Spacer(minLength: 8)
+
+					Button {
+						checker.promptForPermission()
+					} label: {
+						Text("accessibility_banner_button")
+					}
+					.secondaryButton()
 				}
+				.card(padding: 12)
+				.frame(maxWidth: 720)
+				.padding([.horizontal, .top], 20)
+				.frame(maxWidth: .infinity)
 				.accessibilityIdentifier("accessibility_permission_banner")
 			}
 		}

@@ -10,84 +10,31 @@ struct MenuBarView: View {
 	var activateApp: () -> Void = {}
 	var quitApp: () -> Void = {}
 	@Environment(\.openWindow) private var openWindow
-	@Namespace private var glassNamespace
 
 	private var modeLabel: LocalizedStringKey {
 		insomniac.mode == .moveCursor ? "mode_move_cursor" : "mode_prevent_sleep"
 	}
 
 	var body: some View {
-		VStack(spacing: 0) {
-			HStack {
-				Label("Insomnio", systemImage: insomniac.isActive ? "moon.zzz.fill" : "moon.zzz")
-					.font(.headline)
+		VStack(spacing: 14) {
+			HStack(spacing: 12) {
+				StateOrb(isActive: insomniac.isActive, size: 40)
 
-				Spacer()
-
-				Circle()
-					.fill(insomniac.isActive ? .green : .secondary.opacity(0.5))
-					.frame(width: 8, height: 8)
-			}
-			.padding(.horizontal, 16)
-			.padding(.vertical, 12)
-
-			Divider()
-
-			contentBody
-				.padding(.horizontal, 16)
-				.padding(.vertical, 12)
-
-			Divider()
-
-			HStack {
-				Button("menu_open_insomnio") {
-					openWindow(id: "main")
-					activateApp()
+				VStack(alignment: .leading, spacing: 2) {
+					Text(insomniac.isActive ? "status_active" : "status_inactive")
+						.font(.system(size: 17, weight: .semibold, design: .rounded))
+					Text(modeLabel)
+						.font(.caption)
+						.foregroundStyle(.abyssSecondary)
 				}
-				.buttonStyle(.plain)
-				.foregroundStyle(.secondary)
-				.font(.caption)
-				.keyboardShortcut(",")
 
 				Spacer()
-
-				Button("quit_button") {
-					quitApp()
-				}
-				.buttonStyle(.plain)
-				.foregroundStyle(.secondary)
-				.font(.caption)
-				.keyboardShortcut("q")
-			}
-			.padding(.horizontal, 16)
-			.padding(.vertical, 10)
-		}
-		.frame(width: 260)
-	}
-
-	private var contentBody: some View {
-		GlassEffectContainer(spacing: 10) {
-			innerContentBody
-		}
-	}
-
-	private var innerContentBody: some View {
-		VStack(spacing: 10) {
-			HStack {
-				Text(insomniac.isActive ? "status_active" : "status_inactive")
-					.font(.subheadline.weight(.medium))
-
-				Spacer()
-
-				Text(modeLabel)
-					.font(.caption)
-					.foregroundStyle(.secondary)
 			}
 
 			if insomniac.autoStopIsRunning {
 				Text("autostop_remaining \(insomniac.autoStopRemainingTime.formattedCountdown)")
 					.font(.caption)
-					.foregroundStyle(.secondary)
+					.foregroundStyle(.abyssSecondary)
 					.monospacedDigit()
 					.frame(maxWidth: .infinity, alignment: .leading)
 			}
@@ -95,7 +42,6 @@ struct MenuBarView: View {
 			if insomniac.isActive, let source = insomniac.activationSource {
 				ActivationSourcePill(source: source)
 					.frame(maxWidth: .infinity, alignment: .leading)
-					.liquidGlassID("activationSourcePill", in: glassNamespace)
 			}
 
 			Button {
@@ -106,9 +52,31 @@ struct MenuBarView: View {
 			}
 			.controlSize(.large)
 			.keyboardShortcut("s")
-			.liquidGlassPrimaryButton()
-			.liquidGlassID("primaryAction", in: glassNamespace)
+			.primaryButton()
+
+			Divider()
+
+			HStack {
+				Button("menu_open_insomnio") {
+					openWindow(id: "main")
+					activateApp()
+				}
+				.keyboardShortcut(",")
+
+				Spacer()
+
+				Button("quit_button") {
+					quitApp()
+				}
+				.keyboardShortcut("q")
+			}
+			.buttonStyle(.plain)
+			.font(.caption)
+			.foregroundStyle(.abyssSecondary)
 		}
+		.padding(16)
+		.frame(width: 260)
+		.abyssRoot()
 	}
 }
 
@@ -121,9 +89,3 @@ struct MenuBarView: View {
 	))
 }
 #endif
-
-private extension View {
-	func liquidGlassID<ID: Hashable & Sendable>(_ id: ID, in namespace: Namespace.ID) -> some View {
-		glassEffectID(id, in: namespace)
-	}
-}

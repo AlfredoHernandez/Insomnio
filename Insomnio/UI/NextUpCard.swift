@@ -14,12 +14,8 @@ struct NextUpCard: View {
 	let onManageSchedule: () -> Void
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 10) {
-				liquidGlassSectionTitle("next_up_title", systemImage: "clock.badge")
-				content
-			}
-		}
+		content
+			.card()
 	}
 
 	@ViewBuilder
@@ -61,18 +57,17 @@ struct NextUpCard: View {
 	) -> some View {
 		HStack(spacing: 12) {
 			Image(systemName: icon)
-				.font(.system(size: 16, weight: .semibold))
-				.foregroundStyle(.secondary)
-				.frame(width: 22)
+				.font(.system(size: 18, weight: .semibold))
+				.foregroundStyle(.abyssAccent)
+				.frame(width: 26)
 
 			VStack(alignment: .leading, spacing: 2) {
 				Text(title)
-					.font(LiquidGlassStyle.metricLabelFont)
-					.foregroundStyle(.secondary)
+					.font(.caption.weight(.medium))
+					.foregroundStyle(.abyssSecondary)
 				value
 					.font(.system(size: 14, weight: .medium, design: .rounded))
 					.monospacedDigit()
-					.foregroundStyle(.primary)
 			}
 
 			Spacer()
@@ -80,10 +75,8 @@ struct NextUpCard: View {
 			if let cta {
 				Button(action: cta.1) {
 					Text(cta.0)
-						.font(.system(size: 12, weight: .medium))
 				}
-				.liquidGlassPrimaryButton()
-				.controlSize(.small)
+				.secondaryButton()
 			}
 		}
 	}

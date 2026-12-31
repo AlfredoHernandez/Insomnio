@@ -19,17 +19,16 @@ struct DashboardSettingsView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: 16) {
+			VStack(alignment: .leading, spacing: 14) {
 				HeroCard(insomniac: insomniac)
 
-				HStack(alignment: .top, spacing: 16) {
-					NextUpCard(
-						insomniac: insomniac,
-						scheduleRulesCount: scheduleEvaluator.rules.count,
-						onManageSchedule: { selection = .automation },
-					)
-					monitorCard
-				}
+				NextUpCard(
+					insomniac: insomniac,
+					scheduleRulesCount: scheduleEvaluator.rules.count,
+					onManageSchedule: { selection = .automation },
+				)
+
+				monitor
 
 				TimelineView(.periodic(from: .now, by: 60)) { context in
 					RecentActivityCard(
@@ -39,110 +38,51 @@ struct DashboardSettingsView: View {
 					)
 				}
 			}
-			.padding(20)
+			.page()
 		}
 	}
 
-	private var monitorCard: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 12) {
-				liquidGlassSectionTitle("settings_dashboard_monitor_title", systemImage: "waveform.path.ecg")
-
-				LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-					MetricTile(
-						title: "settings_dashboard_mode",
-						value: AnyView(Text(modeLabel)),
-					)
-
-					scheduleTile
-					appRulesTile
-				}
-			}
+	private var monitor: some View {
+		HStack(spacing: 14) {
+			MetricTile(title: "settings_dashboard_mode", value: Text(modeLabel))
+			ruleTile(title: "schedule_title", count: scheduleEvaluator.rules.count, action: "hero_add_schedule")
+			ruleTile(title: "apprules_title", count: appRulesEvaluator.rules.count, action: "hero_add_rule")
 		}
+		.fixedSize(horizontal: false, vertical: true)
 	}
 
 	@ViewBuilder
-	private var scheduleTile: some View {
-		if !scheduleEvaluator.rules.isEmpty {
-			MetricTile(
-				title: "schedule_title",
-				value: AnyView(Text("\(scheduleEvaluator.rules.count)").monospacedDigit()),
-			)
+	private func ruleTile(title: LocalizedStringKey, count: Int, action: LocalizedStringKey) -> some View {
+		if count > 0 {
+			MetricTile(title: title, value: Text(verbatim: "\(count)"))
 		} else {
-			MetricCTATile(
-				title: "schedule_title",
-				ctaLabel: "hero_add_schedule",
-				systemImage: "plus",
-			) {
+			Button {
 				selection = .automation
+			} label: {
+				MetricTile(title: title, value: Text("\(Image(systemName: "plus")) \(Text(action))").foregroundStyle(.abyssAccent))
+					.contentShape(.rect)
 			}
-		}
-	}
-
-	@ViewBuilder
-	private var appRulesTile: some View {
-		if !appRulesEvaluator.rules.isEmpty {
-			MetricTile(
-				title: "apprules_title",
-				value: AnyView(Text("\(appRulesEvaluator.rules.count)").monospacedDigit()),
-			)
-		} else {
-			MetricCTATile(
-				title: "apprules_title",
-				ctaLabel: "hero_add_rule",
-				systemImage: "plus",
-			) {
-				selection = .automation
-			}
+			.buttonStyle(.plain)
 		}
 	}
 }
 
 private struct MetricTile: View {
 	let title: LocalizedStringKey
-	let value: AnyView
-	var isEmphasized: Bool = false
+	let value: Text
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
-			Text(title)
-				.font(LiquidGlassStyle.metricLabelFont)
-				.foregroundStyle(.secondary)
+			SectionTitle(title)
 
 			value
-				.font(LiquidGlassStyle.metricValueFont)
-				.foregroundStyle(isEmphasized ? .primary : .secondary)
-				.lineLimit(1)
-				.minimumScaleFactor(0.75)
+				.font(.system(size: 17, weight: .semibold, design: .rounded))
+				.monospacedDigit()
+				.lineLimit(2)
+				.minimumScaleFactor(0.8)
 		}
-		.liquidGlassMetricTile()
-	}
-}
-
-private struct MetricCTATile: View {
-	let title: LocalizedStringKey
-	let ctaLabel: LocalizedStringKey
-	let systemImage: String
-	let action: () -> Void
-
-	var body: some View {
-		Button(action: action) {
-			VStack(alignment: .leading, spacing: 6) {
-				Text(title)
-					.font(LiquidGlassStyle.metricLabelFont)
-					.foregroundStyle(.secondary)
-
-				Label(ctaLabel, systemImage: systemImage)
-					.font(.system(size: 13, weight: .medium, design: .rounded))
-					.foregroundStyle(.primary)
-					.lineLimit(1)
-					.minimumScaleFactor(0.75)
-			}
-			.frame(maxWidth: .infinity, alignment: .leading)
-		}
-		.buttonStyle(.plain)
-		.liquidGlassMetricTile()
-		.contentShape(Rectangle())
+		.frame(maxHeight: .infinity, alignment: .top)
+		.card(padding: 14)
 	}
 }
 

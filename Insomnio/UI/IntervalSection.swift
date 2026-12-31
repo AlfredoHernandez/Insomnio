@@ -70,61 +70,60 @@ struct IntervalSection: View {
 	}
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 4) {
-				liquidGlassSectionTitle("interval_title")
+		VStack(alignment: .leading, spacing: 6) {
+			SectionTitle("interval_title", systemImage: "timer")
 
-				Text("interval_hint \(formattedInterval)")
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
+			Text("interval_hint \(formattedInterval)")
+				.font(Font.callout)
+				.foregroundStyle(.abyssSecondary)
 
-				Slider(
-					value: stepIndex,
-					in: 0 ... Double(Self.steps.count - 1),
-					step: 1,
-				)
+			Slider(
+				value: stepIndex,
+				in: 0 ... Double(Self.steps.count - 1),
+				step: 1,
+			)
 
-				GeometryReader { geo in
-					let inset: CGFloat = 20
-					let usableWidth = geo.size.width - 2 * inset
-					let maxIndex = Double(Self.steps.count - 1)
-					ForEach(Self.tickLabels, id: \.index) { tick in
-						Text(tick.label)
-							.font(.system(size: 10))
-							.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
-							.fixedSize()
-							.position(
-								x: inset + usableWidth * Double(tick.index) / maxIndex,
-								y: 6,
-							)
-					}
+			GeometryReader { geo in
+				let inset: CGFloat = 20
+				let usableWidth = geo.size.width - 2 * inset
+				let maxIndex = Double(Self.steps.count - 1)
+				ForEach(Self.tickLabels, id: \.index) { tick in
+					Text(tick.label)
+						.font(.system(size: 10))
+						.foregroundStyle(.abyssSecondary)
+						.fixedSize()
+						.position(
+							x: inset + usableWidth * Double(tick.index) / maxIndex,
+							y: 6,
+						)
 				}
-				.frame(height: 14)
-
-				HStack(spacing: 8) {
-					Text("custom_interval_label")
-						.font(LiquidGlassStyle.sectionBodyFont)
-						.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
-
-					TextField("", value: displayValue, format: .number)
-						.textFieldStyle(.roundedBorder)
-						.frame(width: 70)
-						.monospacedDigit()
-						.onSubmit { unit = bestUnit(for: interval) }
-
-					Picker("", selection: $unit) {
-						ForEach(TimeUnit.allCases, id: \.self) { u in
-							Text(u.label).tag(u)
-						}
-					}
-					.labelsHidden()
-					.fixedSize()
-				}
-				.padding(.top, 4)
 			}
-			.disabled(isDisabled)
-			.onAppear { unit = bestUnit(for: interval) }
+			.frame(height: 14)
+
+			HStack(spacing: 8) {
+				Text("custom_interval_label")
+					.font(Font.callout)
+					.foregroundStyle(.abyssSecondary)
+
+				TextField("", value: displayValue, format: .number)
+					.textFieldStyle(.roundedBorder)
+					.frame(width: 70)
+					.monospacedDigit()
+					.onSubmit { unit = bestUnit(for: interval) }
+
+				Picker("", selection: $unit) {
+					ForEach(TimeUnit.allCases, id: \.self) { u in
+						Text(u.label).tag(u)
+					}
+				}
+				.labelsHidden()
+				.fixedSize()
+			}
+			.padding(.top, 4)
 		}
+		.disabled(isDisabled)
+		.onAppear { unit = bestUnit(for: interval) }
+		.card()
 	}
 
 	// MARK: - Helpers

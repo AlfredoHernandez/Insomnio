@@ -14,28 +14,27 @@ struct RecentActivityCard: View {
 	let now: Date
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 12) {
-				liquidGlassSectionTitle("recent_activity_title", systemImage: "chart.bar.xaxis")
+		VStack(alignment: .leading, spacing: 12) {
+			SectionTitle("recent_activity_title", systemImage: "chart.bar.xaxis")
 
-				if events.isEmpty {
-					emptyState
-				} else {
-					chart
-					if !lastEvents.isEmpty {
-						Divider().opacity(0.4)
-						lastEventList
-					}
+			if events.isEmpty {
+				emptyState
+			} else {
+				chart
+				if !lastEvents.isEmpty {
+					Divider().opacity(0.4)
+					lastEventList
 				}
 			}
 		}
+		.card()
 	}
 
 	private var emptyState: some View {
 		Text("recent_activity_empty")
-			.font(LiquidGlassStyle.sectionBodyFont)
-			.foregroundStyle(.secondary)
-			.padding(.vertical, 8)
+			.font(.callout)
+			.foregroundStyle(.abyssSecondary)
+			.padding(.vertical, 4)
 	}
 
 	private var chart: some View {
@@ -47,7 +46,7 @@ struct RecentActivityCard: View {
 			)
 			.foregroundStyle(
 				LinearGradient(
-					colors: [.green.opacity(0.95), .green.opacity(0.55)],
+					colors: [.abyssAccent, .abyssAccent.opacity(0.45)],
 					startPoint: .top,
 					endPoint: .bottom,
 				),
@@ -59,7 +58,7 @@ struct RecentActivityCard: View {
 			AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
 				AxisValueLabel(format: .dateTime.hour())
 					.font(.system(size: 9))
-					.foregroundStyle(.secondary)
+					.foregroundStyle(.abyssSecondary)
 			}
 		}
 		.frame(height: 72)
@@ -72,19 +71,18 @@ struct RecentActivityCard: View {
 					Text(event.startDate.formatted(date: .omitted, time: .shortened))
 						.font(.system(size: 11, weight: .medium, design: .rounded))
 						.monospacedDigit()
-						.foregroundStyle(.primary)
 						.frame(width: 58, alignment: .leading)
 
 					Text(event.source.titleKey)
 						.font(.system(size: 11))
-						.foregroundStyle(.secondary)
+						.foregroundStyle(.abyssSecondary)
 
 					Spacer()
 
 					Text(durationLabel(for: event))
 						.font(.system(size: 11, weight: .medium, design: .rounded))
 						.monospacedDigit()
-						.foregroundStyle(.secondary)
+						.foregroundStyle(.abyssSecondary)
 				}
 			}
 		}

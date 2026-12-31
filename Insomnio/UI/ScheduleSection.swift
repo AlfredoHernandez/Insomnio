@@ -10,37 +10,36 @@ struct ScheduleSection: View {
 	@State private var isAddingRule = false
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 8) {
-				HStack {
-					liquidGlassSectionTitle("schedule_title", systemImage: "calendar.badge.clock")
-					Spacer()
-					Button { isAddingRule = true } label: {
-						Image(systemName: "plus.circle")
-					}
-					.liquidGlassIconButton()
+		VStack(alignment: .leading, spacing: 8) {
+			HStack {
+				SectionTitle("schedule_title", systemImage: "calendar.badge.clock")
+				Spacer()
+				Button { isAddingRule = true } label: {
+					Image(systemName: "plus")
 				}
+				.roundButton()
+			}
 
-				Text("schedule_desc")
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
+			Text("schedule_desc")
+				.font(Font.callout)
+				.foregroundStyle(.abyssSecondary)
 
-				if scheduleEvaluator.rules.isEmpty {
-					Text("schedule_empty")
-						.font(LiquidGlassStyle.sectionBodyFont)
-						.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
-						.padding(.vertical, 4)
-				} else {
-					ForEach(scheduleEvaluator.rules) { rule in
-						ScheduleRuleRow(
-							rule: rule,
-							onUpdate: { scheduleEvaluator.updateRule($0) },
-							onDelete: { scheduleEvaluator.removeRule(id: $0) },
-						)
-					}
+			if scheduleEvaluator.rules.isEmpty {
+				Text("schedule_empty")
+					.font(Font.callout)
+					.foregroundStyle(.abyssSecondary)
+					.padding(.vertical, 4)
+			} else {
+				ForEach(scheduleEvaluator.rules) { rule in
+					ScheduleRuleRow(
+						rule: rule,
+						onUpdate: { scheduleEvaluator.updateRule($0) },
+						onDelete: { scheduleEvaluator.removeRule(id: $0) },
+					)
 				}
 			}
 		}
+		.card()
 		.sheet(isPresented: $isAddingRule) {
 			ScheduleRuleEditor(
 				rule: ScheduleRule(),
@@ -68,7 +67,7 @@ private struct ScheduleRuleRow: View {
 					.font(.system(size: 11, weight: .medium))
 				Text(timeRangeText)
 					.font(.system(size: 11))
-					.foregroundStyle(.secondary)
+					.foregroundStyle(.abyssSecondary)
 			}
 
 			Spacer()
@@ -89,7 +88,7 @@ private struct ScheduleRuleRow: View {
 				onDelete(rule.id)
 			} label: {
 				Image(systemName: "minus.circle.fill")
-					.foregroundStyle(.red)
+					.foregroundStyle(.abyssDanger)
 			}
 			.buttonStyle(.plain)
 		}
@@ -169,7 +168,7 @@ private struct ScheduleRuleEditor: View {
 
 			HStack {
 				Button("schedule_cancel", action: onCancel)
-					.buttonStyle(.plain)
+					.secondaryButton()
 
 				Spacer()
 
@@ -180,12 +179,13 @@ private struct ScheduleRuleEditor: View {
 					rule.endMinute = Calendar.current.component(.minute, from: endTime)
 					onSave(rule)
 				}
-				.buttonStyle(.borderedProminent)
+				.primaryButton()
 				.disabled(rule.weekdays.isEmpty)
 			}
 		}
 		.padding(20)
 		.frame(width: 320)
+		.abyssRoot()
 		.onAppear {
 			startTime = dateFrom(hour: rule.startHour, minute: rule.startMinute)
 			endTime = dateFrom(hour: rule.endHour, minute: rule.endMinute)
@@ -205,7 +205,7 @@ private struct WeekdayButton: View {
 			Text(day.shortLabel)
 				.font(.system(size: 11, weight: .medium))
 				.frame(width: 28, height: 28)
-				.background(isSelected ? Color.accentColor : Color.clear)
+				.background(isSelected ? Color.abyssFill : Color.clear)
 				.foregroundStyle(isSelected ? .white : .primary)
 				.clipShape(Circle())
 				.overlay(Circle().stroke(.secondary.opacity(0.3), lineWidth: 1))

@@ -12,7 +12,7 @@ struct InsomnioApp: App {
 		Window("Insomnio", id: "main") {
 			appDelegate.coordinator.makeMainView()
 		}
-		.defaultSize(width: 420, height: 560)
-		.windowResizability(.contentSize)
+		.defaultSize(width: 800, height: 640)
+		.windowResizability(.contentMinSize)
 	}
 }

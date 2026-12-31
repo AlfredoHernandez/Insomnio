@@ -489,22 +489,6 @@
         }
       }
     },
-    "enable_label" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enable Insomnio"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activar Insomnio"
-          }
-        }
-      }
-    },
     "feedback_count %lld" : {
       "localizations" : {
         "en" : {
@@ -638,7 +622,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toggle to keep your Mac awake"
+            "value" : "Start to keep your Mac awake"
           }
         },
         "es" : {
@@ -959,22 +943,6 @@
         }
       }
     },
-    "next_up_title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next up"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siguiente"
-          }
-        }
-      }
-    },
     "ok" : {
       "localizations" : {
         "en" : {
@@ -1220,7 +1188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No activity yet. Toggle Insomnio to start tracking."
+            "value" : "No activity yet. Start Insomnio to begin tracking."
           }
         },
         "es" : {
@@ -1403,22 +1371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modo"
-          }
-        }
-      }
-    },
-    "settings_dashboard_monitor_title" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monitor"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monitoreo"
           }
         }
       }
