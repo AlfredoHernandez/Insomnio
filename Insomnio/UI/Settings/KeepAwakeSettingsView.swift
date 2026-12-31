@@ -10,21 +10,19 @@ struct KeepAwakeSettingsView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: 12) {
-				liquidGlassContainer(spacing: 12) {
-					ModeSection(mode: $insomniac.mode, isDisabled: insomniac.isActive)
+			VStack(alignment: .leading, spacing: 14) {
+				ModeSection(mode: $insomniac.mode, isDisabled: insomniac.isActive)
 
-					if insomniac.mode == .moveCursor {
-						IntervalSection(interval: $insomniac.interval, isDisabled: insomniac.isActive)
+				if insomniac.mode == .moveCursor {
+					IntervalSection(interval: $insomniac.interval, isDisabled: insomniac.isActive)
 
-						CursorPatternSection(
-							cursorPattern: $insomniac.cursorPattern,
-							isDisabled: insomniac.isActive,
-						)
-					}
+					CursorPatternSection(
+						cursorPattern: $insomniac.cursorPattern,
+						isDisabled: insomniac.isActive,
+					)
 				}
 			}
-			.padding(20)
+			.page()
 		}
 		.animation(.default, value: insomniac.mode)
 	}

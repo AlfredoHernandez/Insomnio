@@ -20,23 +20,22 @@ struct ModeSection: View {
 	}
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 8) {
-				Picker(selection: $mode) {
-					Text("mode_move_cursor").tag(Insomniac.Mode.moveCursor)
-					Text("mode_prevent_sleep").tag(Insomniac.Mode.preventSleep)
-				} label: {
-					EmptyView()
-				}
-				.pickerStyle(.segmented)
-				.disabled(isDisabled)
-
-				Text(modeDescription)
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
-					.fixedSize(horizontal: false, vertical: true)
+		VStack(alignment: .leading, spacing: 8) {
+			Picker(selection: $mode) {
+				Text("mode_move_cursor").tag(Insomniac.Mode.moveCursor)
+				Text("mode_prevent_sleep").tag(Insomniac.Mode.preventSleep)
+			} label: {
+				EmptyView()
 			}
+			.pickerStyle(.segmented)
+			.disabled(isDisabled)
+
+			Text(modeDescription)
+				.font(.callout)
+				.foregroundStyle(.abyssSecondary)
+				.fixedSize(horizontal: false, vertical: true)
 		}
+		.card()
 	}
 }
 

@@ -31,41 +31,35 @@ struct GeneralSettingsView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: 12) {
-				liquidGlassContainer(spacing: 12) {
-					OptionsSection(
-						onlyWhenIdle: $insomniac.onlyWhenIdle,
-						pauseOnBattery: $insomniac.pauseOnBattery,
-						isPreventSleepMode: insomniac.mode == .preventSleep,
-						launchAtLoginManager: launchAtLoginManager,
-					)
-				}
+			VStack(alignment: .leading, spacing: 14) {
+				OptionsSection(
+					onlyWhenIdle: $insomniac.onlyWhenIdle,
+					pauseOnBattery: $insomniac.pauseOnBattery,
+					isPreventSleepMode: insomniac.mode == .preventSleep,
+					launchAtLoginManager: launchAtLoginManager,
+				)
 
-				liquidGlassContainer(spacing: 12) {
-					updatesSection
-				}
+				updatesSection
 
 				HStack {
 					Text("version_label \(appVersion)")
-						.font(.caption)
-						.foregroundStyle(.tertiary)
 
 					Spacer()
 
 					Text("shortcut_hint")
-						.font(.caption)
-						.foregroundStyle(.tertiary)
 				}
+				.font(.caption)
+				.foregroundStyle(.abyssSecondary)
 			}
-			.padding(20)
+			.page()
 		}
 	}
 
 	private var updatesSection: some View {
-		VStack(alignment: .leading, spacing: 8) {
-			liquidGlassSectionTitle("settings_updates_title", systemImage: "arrow.down.circle")
+		VStack(alignment: .leading, spacing: 12) {
+			SectionTitle("settings_updates_title", systemImage: "arrow.down.circle")
 
-			Toggle("settings_updates_automatic", isOn: $automaticallyChecksForUpdates)
+			SwitchRow(title: "settings_updates_automatic", isOn: $automaticallyChecksForUpdates)
 				.onChange(of: automaticallyChecksForUpdates) { _, newValue in
 					updateController.automaticallyChecksForUpdates = newValue
 				}
@@ -73,8 +67,10 @@ struct GeneralSettingsView: View {
 			Button("settings_updates_check_now") {
 				updateController.checkForUpdates()
 			}
+			.secondaryButton()
 			.disabled(!updateController.canCheckForUpdates)
 		}
+		.card()
 	}
 }
 

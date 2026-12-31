@@ -13,42 +13,30 @@ struct OptionsSection: View {
 	@State private var launchAtLoginError: String?
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 10) {
-				VStack(alignment: .leading, spacing: 2) {
-					Toggle("only_when_idle_label", isOn: $onlyWhenIdle)
-						.disabled(isPreventSleepMode)
+		VStack(alignment: .leading, spacing: 12) {
+			SwitchRow(title: "only_when_idle_label", detail: "only_when_idle_desc", isOn: $onlyWhenIdle)
+				.disabled(isPreventSleepMode)
 
-					Text("only_when_idle_desc")
-						.font(LiquidGlassStyle.sectionBodyFont)
-						.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
-						.padding(.leading, 20)
-				}
+			Divider()
 
-				VStack(alignment: .leading, spacing: 2) {
-					Toggle("pause_on_battery_label", isOn: $pauseOnBattery)
+			SwitchRow(title: "pause_on_battery_label", detail: "pause_on_battery_desc", isOn: $pauseOnBattery)
 
-					Text("pause_on_battery_desc")
-						.font(LiquidGlassStyle.sectionBodyFont)
-						.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
-						.padding(.leading, 20)
-				}
+			Divider()
 
-				Toggle("launch_at_login_label", isOn: Binding(
-					get: { launchAtLoginManager.isEnabled },
-					set: { newValue in
-						do {
-							try newValue
-								? launchAtLoginManager.enable()
-								: launchAtLoginManager.disable()
-						} catch {
-							launchAtLoginError = error.localizedDescription
-						}
-					},
-				))
-			}
-			.toggleStyle(.checkbox)
+			SwitchRow(title: "launch_at_login_label", isOn: Binding(
+				get: { launchAtLoginManager.isEnabled },
+				set: { newValue in
+					do {
+						try newValue
+							? launchAtLoginManager.enable()
+							: launchAtLoginManager.disable()
+					} catch {
+						launchAtLoginError = error.localizedDescription
+					}
+				},
+			))
 		}
+		.card()
 		.alert(
 			"launch_at_login_error_title",
 			isPresented: Binding(

@@ -48,35 +48,45 @@ struct CursorPatternSection: View {
 	let isDisabled: Bool
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 8) {
-				liquidGlassSectionTitle("pattern_title", systemImage: "cursorarrow.motionlines")
+		VStack(alignment: .leading, spacing: 10) {
+			SectionTitle("pattern_title", systemImage: "cursorarrow.motionlines")
 
-				Text(cursorPattern.description)
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
+			Text(cursorPattern.description)
+				.font(.callout)
+				.foregroundStyle(.abyssSecondary)
 
-				LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
-					ForEach(CursorPattern.allCases, id: \.self) { pattern in
-						Button {
-							cursorPattern = pattern
-						} label: {
-							VStack(spacing: 4) {
-								Image(systemName: pattern.icon)
-									.font(.title3)
-								Text(pattern.label)
-									.font(.system(size: 10))
-							}
-							.frame(maxWidth: .infinity)
-							.padding(.vertical, 8)
-							.background(Color.clear, in: RoundedRectangle(cornerRadius: 6))
-							.liquidGlassSelectionBackground(isSelected: cursorPattern == pattern, cornerRadius: 6)
-						}
-						.buttonStyle(.plain)
-					}
+			LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))], spacing: 8) {
+				ForEach(CursorPattern.allCases, id: \.self) { pattern in
+					choice(pattern)
 				}
 			}
-			.disabled(isDisabled)
 		}
+		.disabled(isDisabled)
+		.card()
+	}
+
+	private func choice(_ pattern: CursorPattern) -> some View {
+		let isSelected = cursorPattern == pattern
+		return Button {
+			cursorPattern = pattern
+		} label: {
+			VStack(spacing: 6) {
+				Image(systemName: pattern.icon)
+					.font(.title2)
+				Text(pattern.label)
+					.font(.caption)
+			}
+			.foregroundStyle(isSelected ? AnyShapeStyle(.abyssAccent) : AnyShapeStyle(.abyssSecondary))
+			.frame(maxWidth: .infinity)
+			.padding(.vertical, 10)
+			.background(isSelected ? Color.abyssAccent.opacity(0.14) : .clear, in: .rect(cornerRadius: Corner.small, style: .continuous))
+			.overlay {
+				RoundedRectangle(cornerRadius: Corner.small, style: .continuous)
+					.strokeBorder(isSelected ? Color.abyssAccent : Color(nsColor: Abyss.cardEdge), lineWidth: 1)
+			}
+			.contentShape(.rect)
+		}
+		.buttonStyle(.plain)
+		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 }

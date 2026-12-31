@@ -21,26 +21,25 @@ struct InsomnioView: View {
 	@State private var selection: SettingsDestination = .dashboard
 
 	var body: some View {
-		NavigationStack {
-			VStack(alignment: .leading, spacing: 12) {
+		NavigationSplitView {
+			List(SettingsDestination.allCases, id: \.self, selection: $selection) { destination in
+				Label(destination.title, systemImage: destination.systemImage)
+					.padding(.vertical, 4)
+			}
+			.scrollContentBackground(.hidden)
+			.navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 220)
+			.toolbar(removing: .sidebarToggle)
+		} detail: {
+			VStack(alignment: .leading, spacing: 0) {
 				AccessibilityPermissionBanner(checker: accessibilityPermissionChecker)
 				content
 			}
-			.padding(.top, 12)
-			.frame(minWidth: 760, minHeight: 560)
-			.toolbar {
-				ToolbarItem(placement: .principal) {
-					Picker("", selection: $selection) {
-						ForEach(SettingsDestination.allCases, id: \.self) { destination in
-							Label(destination.title, systemImage: destination.systemImage)
-								.tag(destination)
-						}
-					}
-					.pickerStyle(.segmented)
-					.labelsHidden()
-				}
-			}
+			.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+			.navigationTitle(selection.title)
+			.background { WindowBackdrop() }
 		}
+		.tint(.abyssAccent)
+		.frame(minWidth: 760, minHeight: 560)
 	}
 
 	@ViewBuilder

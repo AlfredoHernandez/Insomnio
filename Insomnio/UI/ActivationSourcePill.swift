@@ -5,7 +5,7 @@
 import Insomniac
 import SwiftUI
 
-/// Compact “source” chip for the menu bar popover; uses Liquid Glass on macOS 26+.
+/// Who turned the app on.
 struct ActivationSourcePill: View {
 	let source: Insomniac.ActivationSource
 
@@ -17,11 +17,11 @@ struct ActivationSourcePill: View {
 		}
 		.font(.caption.weight(.medium))
 		.labelStyle(.titleAndIcon)
-		.foregroundStyle(.primary)
+		.foregroundStyle(.abyssAccent)
 		.padding(.horizontal, 10)
 		.padding(.vertical, 5)
 		.accessibilityLabel(Text(source.titleKey))
-		.glassEffect(.regular, in: Capsule())
+		.background(Color.abyssAccent.opacity(0.14), in: .capsule)
 	}
 }
 

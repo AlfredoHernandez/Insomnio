@@ -11,37 +11,36 @@ struct AppRulesSection: View {
 	@State private var showingAppPicker = false
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 8) {
-				HStack {
-					liquidGlassSectionTitle("apprules_title", systemImage: "app.badge")
-					Spacer()
-					Button { showingAppPicker = true } label: {
-						Image(systemName: "plus.circle")
-					}
-					.liquidGlassIconButton()
+		VStack(alignment: .leading, spacing: 8) {
+			HStack {
+				SectionTitle("apprules_title", systemImage: "app.badge")
+				Spacer()
+				Button { showingAppPicker = true } label: {
+					Image(systemName: "plus")
 				}
+				.roundButton()
+			}
 
-				Text("apprules_desc")
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
+			Text("apprules_desc")
+				.font(Font.callout)
+				.foregroundStyle(.abyssSecondary)
 
-				if appRulesEvaluator.rules.isEmpty {
-					Text("apprules_empty")
-						.font(LiquidGlassStyle.sectionBodyFont)
-						.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
-						.padding(.vertical, 4)
-				} else {
-					ForEach(appRulesEvaluator.rules) { rule in
-						AppRuleRow(
-							rule: rule,
-							onToggle: { appRulesEvaluator.updateRule($0) },
-							onDelete: { appRulesEvaluator.removeRule(id: $0) },
-						)
-					}
+			if appRulesEvaluator.rules.isEmpty {
+				Text("apprules_empty")
+					.font(Font.callout)
+					.foregroundStyle(.abyssSecondary)
+					.padding(.vertical, 4)
+			} else {
+				ForEach(appRulesEvaluator.rules) { rule in
+					AppRuleRow(
+						rule: rule,
+						onToggle: { appRulesEvaluator.updateRule($0) },
+						onDelete: { appRulesEvaluator.removeRule(id: $0) },
+					)
 				}
 			}
 		}
+		.card()
 		.sheet(isPresented: $showingAppPicker) {
 			AppPickerView(
 				availableApps: availableApps,
@@ -69,7 +68,7 @@ private struct AppRuleRow: View {
 					.font(.system(size: 11, weight: .medium))
 				Text(rule.bundleIdentifier)
 					.font(.system(size: 10))
-					.foregroundStyle(.secondary)
+					.foregroundStyle(.abyssSecondary)
 			}
 
 			Spacer()
@@ -90,7 +89,7 @@ private struct AppRuleRow: View {
 				onDelete(rule.id)
 			} label: {
 				Image(systemName: "minus.circle.fill")
-					.foregroundStyle(.red)
+					.foregroundStyle(.abyssDanger)
 			}
 			.buttonStyle(.plain)
 		}

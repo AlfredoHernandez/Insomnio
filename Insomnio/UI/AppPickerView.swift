@@ -38,20 +38,21 @@ struct AppPickerView: View {
 								.font(.subheadline)
 							Text(app.bundleID)
 								.font(.caption)
-								.foregroundStyle(.secondary)
+								.foregroundStyle(.abyssSecondary)
 						}
 					}
 				}
 				.buttonStyle(.plain)
 			}
+			.scrollContentBackground(.hidden)
 			.frame(height: 300)
 
 			Button("apprules_picker_cancel", action: onCancel)
-				.buttonStyle(.plain)
-				.font(.caption)
+				.secondaryButton()
 		}
 		.padding(20)
 		.frame(width: 360)
+		.abyssRoot()
 		.onAppear { cachedApps = availableApps() }
 	}
 }

@@ -12,35 +12,28 @@ struct AutoStopSection: View {
 	let remainingTime: TimeInterval
 
 	var body: some View {
-		CardView {
-			VStack(alignment: .leading, spacing: 8) {
-				Toggle("autostop_title", isOn: $autoStopEnabled)
-					.toggleStyle(.checkbox)
+		VStack(alignment: .leading, spacing: 10) {
+			SwitchRow(title: "autostop_title", detail: "autostop_desc", isOn: $autoStopEnabled)
 
-				Text("autostop_desc")
-					.font(LiquidGlassStyle.sectionBodyFont)
-					.foregroundStyle(LiquidGlassStyle.sectionHintStyle)
-					.padding(.leading, 20)
+			if autoStopEnabled {
+				Picker("autostop_duration_label", selection: $autoStopDuration) {
+					Text("autostop_30min").tag(AutoStopDuration.thirtyMinutes)
+					Text("autostop_1hour").tag(AutoStopDuration.oneHour)
+					Text("autostop_2hours").tag(AutoStopDuration.twoHours)
+					Text("autostop_4hours").tag(AutoStopDuration.fourHours)
+				}
+				.pickerStyle(.segmented)
+				.labelsHidden()
 
-				if autoStopEnabled {
-					Picker("autostop_duration_label", selection: $autoStopDuration) {
-						Text("autostop_30min").tag(AutoStopDuration.thirtyMinutes)
-						Text("autostop_1hour").tag(AutoStopDuration.oneHour)
-						Text("autostop_2hours").tag(AutoStopDuration.twoHours)
-						Text("autostop_4hours").tag(AutoStopDuration.fourHours)
-					}
-					.pickerStyle(.segmented)
-					.labelsHidden()
-
-					if isRunning {
-						Text("autostop_remaining \(remainingTime.formattedCountdown)")
-							.font(LiquidGlassStyle.sectionBodyFont)
-							.foregroundStyle(LiquidGlassStyle.sectionBodyStyle)
-							.monospacedDigit()
-					}
+				if isRunning {
+					Text("autostop_remaining \(remainingTime.formattedCountdown)")
+						.font(.callout)
+						.foregroundStyle(.abyssSecondary)
+						.monospacedDigit()
 				}
 			}
 		}
+		.card()
 	}
 }
 

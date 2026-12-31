@@ -15,21 +15,19 @@ struct AutomationSettingsView: View {
 
 	var body: some View {
 		ScrollView {
-			VStack(alignment: .leading, spacing: 12) {
-				liquidGlassContainer(spacing: 12) {
-					AutoStopSection(
-						autoStopEnabled: $insomniac.autoStopEnabled,
-						autoStopDuration: $insomniac.autoStopDuration,
-						isRunning: insomniac.autoStopIsRunning,
-						remainingTime: insomniac.autoStopRemainingTime,
-					)
+			VStack(alignment: .leading, spacing: 14) {
+				AutoStopSection(
+					autoStopEnabled: $insomniac.autoStopEnabled,
+					autoStopDuration: $insomniac.autoStopDuration,
+					isRunning: insomniac.autoStopIsRunning,
+					remainingTime: insomniac.autoStopRemainingTime,
+				)
 
-					ScheduleSection(scheduleEvaluator: scheduleEvaluator)
+				ScheduleSection(scheduleEvaluator: scheduleEvaluator)
 
-					AppRulesSection(appRulesEvaluator: appRulesEvaluator, availableApps: availableApps)
-				}
+				AppRulesSection(appRulesEvaluator: appRulesEvaluator, availableApps: availableApps)
 			}
-			.padding(20)
+			.page()
 		}
 	}
 }
