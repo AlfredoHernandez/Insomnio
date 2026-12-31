@@ -20,7 +20,7 @@ struct ActivationSourcePill: View {
 		.padding(.horizontal, 10)
 		.padding(.vertical, 5)
 		.accessibilityLabel(Text(source.titleKey))
-		.background(Color.abyssAccent.opacity(0.14), in: .capsule)
+		.background(Color(nsColor: Abyss.wash), in: .capsule)
 	}
 }
 

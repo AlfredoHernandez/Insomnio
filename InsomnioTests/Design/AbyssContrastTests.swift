@@ -17,14 +17,16 @@ struct AbyssContrastTests {
 
 		for window in windows {
 			let card = blend(rgb(Abyss.card, in: appearance), over: window)
-			let wash = blend(rgb(Abyss.wash, in: appearance), over: card)
 
 			for (name, color) in Abyss.textColors {
 				let text = rgb(color, in: appearance)
 				#expect(contrast(text, window) >= 4.5, "\(name) over the window")
 				#expect(contrast(text, card) >= 4.5, "\(name) over a card")
 			}
-			#expect(contrast(rgb(Abyss.accent, in: appearance), wash) >= 4.5, "accent over its wash")
+			for surface in [window, card] {
+				let wash = blend(rgb(Abyss.wash, in: appearance), over: surface)
+				#expect(contrast(rgb(Abyss.accent, in: appearance), wash) >= 4.5, "accent over its wash")
+			}
 		}
 	}
 

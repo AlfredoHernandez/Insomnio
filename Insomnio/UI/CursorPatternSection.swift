@@ -79,7 +79,7 @@ struct CursorPatternSection: View {
 			.foregroundStyle(isSelected ? AnyShapeStyle(.abyssAccent) : AnyShapeStyle(.abyssSecondary))
 			.frame(maxWidth: .infinity)
 			.padding(.vertical, 10)
-			.background(isSelected ? Color.abyssAccent.opacity(0.14) : .clear, in: .rect(cornerRadius: Corner.small, style: .continuous))
+			.background(isSelected ? Color(nsColor: Abyss.wash) : .clear, in: .rect(cornerRadius: Corner.small, style: .continuous))
 			.overlay {
 				RoundedRectangle(cornerRadius: Corner.small, style: .continuous)
 					.strokeBorder(isSelected ? Color.abyssAccent : Color(nsColor: Abyss.cardEdge), lineWidth: 1)
