@@ -15,7 +15,8 @@ struct AccessibilityPermissionBanner: View {
 	}
 
 	var body: some View {
-		Group {
+		// Not a `Group`: it hands `task` to its content, and there is none while the permission is granted.
+		VStack(spacing: 0) {
 			if !isGranted {
 				HStack(spacing: 10) {
 					Image(systemName: "exclamationmark.triangle.fill")

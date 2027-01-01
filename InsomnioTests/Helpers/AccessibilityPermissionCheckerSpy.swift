@@ -6,11 +6,17 @@
 import AccessibilityPermission
 
 final class AccessibilityPermissionCheckerSpy: AccessibilityPermissionChecker {
-	var isGranted: Bool
+	var stubbedIsGranted: Bool
+	private(set) var readCount = 0
 	private(set) var promptCount = 0
 
+	var isGranted: Bool {
+		readCount += 1
+		return stubbedIsGranted
+	}
+
 	init(isGranted: Bool = false) {
-		self.isGranted = isGranted
+		stubbedIsGranted = isGranted
 	}
 
 	func promptForPermission() {
