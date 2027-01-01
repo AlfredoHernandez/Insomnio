@@ -43,7 +43,13 @@ public final class Insomniac {
 	public var mode: Mode = .moveCursor
 	public var interval: TimeInterval = 30.0
 	public var onlyWhenIdle: Bool = false
-	public var pauseOnBattery: Bool = false
+	public var pauseOnBattery: Bool = false {
+		didSet {
+			guard pauseOnBattery != oldValue, isActive, mode == .preventSleep else { return }
+			applyPowerPolicy()
+		}
+	}
+
 	public var autoStopEnabled: Bool = false
 	public var autoStopDuration: AutoStopDuration = .oneHour
 	public var cursorPattern: CursorPattern = .nudge
@@ -101,30 +107,18 @@ public final class Insomniac {
 
 	public func start() {
 		guard !isActive else { return }
-		activationSource = pendingActivationSource ?? .menuBar
+		let source = pendingActivationSource ?? .menuBar
 		pendingActivationSource = nil
-		isActive = true
-		recordActivationStart()
 		switch mode {
 		case .moveCursor:
 			scheduleTimer()
 
 		case .preventSleep:
-			// activationCount tracks each sleep-prevention assertion
-			// (start + battery↔AC transitions). In .moveCursor, it instead
-			// tracks each cursor nudge from keepAwake().
-			if pauseOnBattery, let powerSourceProvider, powerSourceProvider.isOnBatteryPower() {
-				wasOnBattery = true
-				schedulePowerCheckTimer()
-			} else {
-				sleepPreventer.createAssertion()
-				activationCount += 1
-				lastActivation = now()
-				if pauseOnBattery {
-					schedulePowerCheckTimer()
-				}
-			}
+			guard applyPowerPolicy() else { return }
 		}
+		activationSource = source
+		isActive = true
+		recordActivationStart()
 		if autoStopEnabled {
 			autoStopTimer?.start(duration: autoStopDuration) { [weak self] in
 				self?.stop()
@@ -194,6 +188,31 @@ public final class Insomniac {
 		recentActivations[recentActivations.count - 1] = closed
 	}
 
+	/// In `.preventSleep`, `activationCount` counts assertions; in `.moveCursor`, cursor moves.
+	/// - Returns: `false` when macOS refused the assertion.
+	@discardableResult
+	private func applyPowerPolicy() -> Bool {
+		powerCheckTimer?.invalidate()
+		powerCheckTimer = nil
+		wasOnBattery = pauseOnBattery && powerSourceProvider?.isOnBatteryPower() == true
+		if wasOnBattery {
+			sleepPreventer.releaseAssertion()
+		} else {
+			guard createAssertion() else { return false }
+		}
+		if pauseOnBattery {
+			schedulePowerCheckTimer()
+		}
+		return true
+	}
+
+	private func createAssertion() -> Bool {
+		guard sleepPreventer.createAssertion() else { return false }
+		activationCount += 1
+		lastActivation = now()
+		return true
+	}
+
 	private func scheduleTimer() {
 		timer?.invalidate()
 		timer = timerScheduler.schedule(interval: interval, repeats: true) { [weak self] in
@@ -214,9 +233,7 @@ public final class Insomniac {
 		if onBattery, !wasOnBattery {
 			sleepPreventer.releaseAssertion()
 		} else if !onBattery, wasOnBattery {
-			sleepPreventer.createAssertion()
-			activationCount += 1
-			lastActivation = now()
+			_ = createAssertion()
 		}
 		wasOnBattery = onBattery
 	}

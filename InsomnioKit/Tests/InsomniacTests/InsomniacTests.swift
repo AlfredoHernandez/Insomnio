@@ -267,6 +267,76 @@ struct InsomniacTests {
 	}
 
 	@Test
+	func `Stop reports the ended session once`() {
+		let (sut, _, _) = makeSUT()
+		var endedSessions = 0
+		sut.onSessionEnded = { endedSessions += 1 }
+		sut.start()
+
+		sut.stop()
+		sut.stop()
+
+		#expect(endedSessions == 1)
+	}
+
+	@Test
+	func `Failed sleep assertion leaves the session inactive`() {
+		let (sut, _, sleepPreventer) = makeSUT()
+		sleepPreventer.stubbedCreateResult = false
+		sut.mode = .preventSleep
+
+		sut.start()
+
+		#expect(sut.isActive == false)
+		#expect(sut.recentActivations.isEmpty)
+		#expect(sut.activationSource == nil)
+	}
+
+	@Test
+	func `Pause on battery turned on during a session on battery releases the assertion`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		powerSourceProvider.stubbedIsOnBattery = true
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider)
+		sut.mode = .preventSleep
+		sut.start()
+
+		sut.pauseOnBattery = true
+
+		#expect(sleepPreventer.receivedMessages == [.createAssertion, .releaseAssertion])
+	}
+
+	@Test
+	func `Pause on battery turned on during a session watches the power source`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		let timerScheduler = TimerSchedulerSpy()
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider, timerScheduler: timerScheduler)
+		sut.mode = .preventSleep
+		sut.start()
+		sut.pauseOnBattery = true
+
+		powerSourceProvider.stubbedIsOnBattery = true
+		timerScheduler.fire(at: 0)
+
+		#expect(sleepPreventer.receivedMessages == [.createAssertion, .releaseAssertion])
+	}
+
+	@Test
+	func `Pause on battery turned off during a paused session creates the assertion`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		powerSourceProvider.stubbedIsOnBattery = true
+		let timerScheduler = TimerSchedulerSpy()
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider, timerScheduler: timerScheduler)
+		sut.mode = .preventSleep
+		sut.pauseOnBattery = true
+		sut.start()
+
+		sut.pauseOnBattery = false
+
+		#expect(sleepPreventer.receivedMessages == [.createAssertion])
+		#expect(timerScheduler.receivedMessages.last == .invalidate)
+	}
+
+	@Test
 	func `Toggle starts when inactive`() {
 		let (sut, _, _) = makeSUT()
 
