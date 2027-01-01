@@ -46,9 +46,19 @@ struct AppPickerView: View {
 			}
 			.scrollContentBackground(.hidden)
 			.frame(height: 300)
+			.overlay {
+				if cachedApps.isEmpty {
+					Text("apprules_picker_empty")
+						.font(.callout)
+						.foregroundStyle(.abyssSecondary)
+						.multilineTextAlignment(.center)
+						.padding()
+				}
+			}
 
 			Button("apprules_picker_cancel", action: onCancel)
 				.secondaryButton()
+				.keyboardShortcut(.cancelAction)
 		}
 		.padding(20)
 		.frame(width: 360)

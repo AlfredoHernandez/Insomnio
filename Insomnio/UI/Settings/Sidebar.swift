@@ -9,13 +9,12 @@ struct Sidebar: View {
 	let isActive: Bool
 
 	var body: some View {
-		List(selection: listSelection) {
+		List(selection: $selection) {
 			ForEach(SettingsDestination.allCases, id: \.self) { destination in
 				Label {
 					Text(destination.title)
 				} icon: {
-					Image(systemName: destination.systemImage)
-						.foregroundStyle(selection == destination ? AnyShapeStyle(.white) : AnyShapeStyle(.abyssAccent))
+					SidebarIcon(systemImage: destination.systemImage)
 				}
 			}
 		}
@@ -25,24 +24,23 @@ struct Sidebar: View {
 				StateOrb(isActive: isActive, size: 24)
 				Text(isActive ? "status_active" : "status_inactive")
 					.font(.caption.weight(.medium))
-					.foregroundStyle(.secondary)
+					.foregroundStyle(.abyssSecondary)
 			}
 			.padding(.horizontal, 14)
 			.padding(.bottom, 10)
 			.accessibilityElement(children: .combine)
 		}
 	}
+}
 
-	/// A click on the selected row would clear the selection: the list allows none, the window needs one.
-	private var listSelection: Binding<SettingsDestination?> {
-		Binding(
-			get: { selection },
-			set: { newValue in
-				if let newValue {
-					selection = newValue
-				}
-			},
-		)
+/// The selected row is filled with the accent color only while the list has focus; without it the fill is gray.
+private struct SidebarIcon: View {
+	@Environment(\.backgroundProminence) private var prominence
+	let systemImage: String
+
+	var body: some View {
+		Image(systemName: systemImage)
+			.foregroundStyle(prominence == .increased ? AnyShapeStyle(.white) : AnyShapeStyle(.abyssAccent))
 	}
 }
 

@@ -33,21 +33,27 @@ struct InsomnioView: View {
 			.navigationTitle(selection.title)
 			.background { WindowBackdrop() }
 			.toolbar {
-				ToolbarItem(placement: .primaryAction) {
-					Button {
-						insomniac.toggle(from: .mainWindow)
-					} label: {
-						Label(
-							insomniac.isActive ? "button_stop" : "button_start",
-							systemImage: insomniac.isActive ? "stop.fill" : "play.fill",
-						)
+				if selection != .dashboard {
+					ToolbarItem(placement: .primaryAction) {
+						toggleButton
 					}
-					.labelStyle(.titleAndIcon)
 				}
 			}
 		}
 		.tint(.abyssAccent)
 		.frame(minWidth: 760, minHeight: 560)
+	}
+
+	private var toggleButton: some View {
+		Button {
+			insomniac.toggle(from: .mainWindow)
+		} label: {
+			Label(
+				insomniac.isActive ? "button_stop" : "button_start",
+				systemImage: insomniac.isActive ? "stop.fill" : "play.fill",
+			)
+		}
+		.labelStyle(.titleAndIcon)
 	}
 
 	@ViewBuilder

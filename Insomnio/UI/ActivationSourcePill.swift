@@ -43,7 +43,7 @@ extension Insomniac.ActivationSource {
 		case .mainWindow: "macwindow"
 		case .globalShortcut: "keyboard"
 		case .shortcutsIntent: "command.square.fill"
-		case .automation: "gearshape.2.fill"
+		case .automation: "calendar.badge.clock"
 		}
 	}
 }

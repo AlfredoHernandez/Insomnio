@@ -229,6 +229,22 @@
         }
       }
     },
+    "apprules_picker_empty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No other apps are running. Open the app you want, then add it here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay otras apps abiertas. Abre la app que quieres y agrégala aquí."
+          }
+        }
+      }
+    },
     "apprules_picker_search" : {
       "localizations" : {
         "en" : {
@@ -731,6 +747,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Iniciar con el sistema"
+          }
+        }
+      }
+    },
+    "menu_bar_status_inactive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insomnio Inactive"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insomnio Inactivo"
           }
         }
       }

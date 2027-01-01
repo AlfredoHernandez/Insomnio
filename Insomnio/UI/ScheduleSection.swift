@@ -12,7 +12,7 @@ struct ScheduleSection: View {
 	var body: some View {
 		VStack(alignment: .leading, spacing: 8) {
 			HStack {
-				SectionTitle("schedule_title", systemImage: "calendar.badge.clock")
+				SectionTitle("schedule_title", systemImage: "calendar")
 				Spacer()
 				Button { isAddingRule = true } label: {
 					Image(systemName: "plus")
@@ -92,6 +92,7 @@ private struct ScheduleRuleRow: View {
 			}
 			.labelStyle(.iconOnly)
 			.buttonStyle(.borderless)
+			.foregroundStyle(.abyssDanger)
 		}
 		.padding(.vertical, 2)
 	}

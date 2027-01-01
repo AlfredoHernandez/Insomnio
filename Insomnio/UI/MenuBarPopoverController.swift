@@ -21,7 +21,7 @@ final class MenuBarPopoverController {
 
 		var accessibilityDescription: String {
 			switch self {
-			case .idle: String(localized: "status_inactive")
+			case .idle: String(localized: "menu_bar_status_inactive")
 			case .active: String(localized: "status_active")
 			}
 		}

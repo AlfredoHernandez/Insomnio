@@ -95,6 +95,7 @@ private struct AppRuleRow: View {
 			}
 			.labelStyle(.iconOnly)
 			.buttonStyle(.borderless)
+			.foregroundStyle(.abyssDanger)
 		}
 		.padding(.vertical, 2)
 	}
