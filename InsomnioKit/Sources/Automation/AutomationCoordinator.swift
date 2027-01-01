@@ -46,17 +46,20 @@ public final class AutomationCoordinator: AutomationCoordinating {
 	}
 
 	private func sessionEnded() {
-		guard !isStoppingSession else { return }
+		guard !isStoppingSession, rulesWantSession() else { return }
 		policy.sessionEndedByUserOrAutoStop()
+	}
+
+	private func rulesWantSession() -> Bool {
+		scheduleEvaluator.shouldBeActive() || appRulesEvaluator.shouldBeActive()
 	}
 
 	/// - Important: exposed via SPI for testing; not part of the public API.
 	/// Called by the internal monitoring timer on each tick.
 	@_spi(Testing)
 	public func evaluate() {
-		let rulesWantSession = scheduleEvaluator.shouldBeActive() || appRulesEvaluator.shouldBeActive()
 		let action = policy.decide(
-			rulesWantSession: rulesWantSession,
+			rulesWantSession: rulesWantSession(),
 			isActive: insomniac.isActive,
 			startedByAutomation: insomniac.activationSource == .automation,
 		)

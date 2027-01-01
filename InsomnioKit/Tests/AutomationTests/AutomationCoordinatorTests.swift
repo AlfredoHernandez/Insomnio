@@ -86,6 +86,20 @@ struct AutomationCoordinatorTests {
 	}
 
 	@Test
+	func `Stop before a rule begins does not skip that rule`() {
+		let (sut, schedule, _, insomniac, _) = makeSUT()
+		sut.evaluate()
+		insomniac.toggle(from: .menuBar)
+		insomniac.toggle(from: .menuBar)
+
+		schedule.stubbedShouldBeActive = true
+		sut.evaluate()
+
+		#expect(insomniac.isActive == true)
+		#expect(insomniac.activationSource == .automation)
+	}
+
+	@Test
 	func `Rule ending does not stop a session started by hand`() {
 		let (sut, schedule, _, insomniac, _) = makeSUT()
 		insomniac.toggle(from: .mainWindow)
