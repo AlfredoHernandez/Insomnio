@@ -4,7 +4,7 @@
 
 import Foundation
 
-public enum AutoStopDuration: Hashable {
+public nonisolated enum AutoStopDuration: String, Codable, Hashable, Sendable {
 	case thirtyMinutes
 	case oneHour
 	case twoHours

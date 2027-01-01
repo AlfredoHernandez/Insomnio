@@ -9,7 +9,7 @@ import TimerScheduler
 
 @Observable
 public final class Insomniac {
-	public enum Mode: CaseIterable {
+	public nonisolated enum Mode: String, CaseIterable, Codable, Sendable {
 		case moveCursor
 		case preventSleep
 	}
@@ -34,25 +34,45 @@ public final class Insomniac {
 	private var powerCheckTimer: TimerCancellable?
 	private var wasOnBattery = false
 	private var pendingActivationSource: ActivationSource?
+	@ObservationIgnored private var settingsStore: (any InsomniacSettingsStore)?
 
 	public static let idleThreshold: TimeInterval = 5.0
 
 	public private(set) var isActive: Bool = false
 	/// Set when `isActive` becomes `true`; cleared on `stop()`.
 	public private(set) var activationSource: ActivationSource?
-	public var mode: Mode = .moveCursor
-	public var interval: TimeInterval = 30.0
-	public var onlyWhenIdle: Bool = false
+	public var mode: Mode = .moveCursor {
+		didSet { saveSettings() }
+	}
+
+	public var interval: TimeInterval = 30.0 {
+		didSet { saveSettings() }
+	}
+
+	public var onlyWhenIdle: Bool = false {
+		didSet { saveSettings() }
+	}
+
 	public var pauseOnBattery: Bool = false {
 		didSet {
+			saveSettings()
 			guard pauseOnBattery != oldValue, isActive, mode == .preventSleep else { return }
 			applyPowerPolicy()
 		}
 	}
 
-	public var autoStopEnabled: Bool = false
-	public var autoStopDuration: AutoStopDuration = .oneHour
-	public var cursorPattern: CursorPattern = .nudge
+	public var autoStopEnabled: Bool = false {
+		didSet { saveSettings() }
+	}
+
+	public var autoStopDuration: AutoStopDuration = .oneHour {
+		didSet { saveSettings() }
+	}
+
+	public var cursorPattern: CursorPattern = .nudge {
+		didSet { saveSettings() }
+	}
+
 	/// Single subscriber: `AutomationCoordinator` owns it to tell its own stops from the others.
 	public var onSessionEnded: (() -> Void)?
 	public private(set) var activationCount: Int = 0
@@ -79,6 +99,7 @@ public final class Insomniac {
 		autoStopTimer: (any AutoStopTimer)? = nil,
 		timerScheduler: any TimerScheduler,
 		now: @escaping () -> Date = { Date() },
+		settingsStore: (any InsomniacSettingsStore)? = nil,
 	) {
 		self.mouseMover = mouseMover
 		self.sleepPreventer = sleepPreventer
@@ -87,6 +108,33 @@ public final class Insomniac {
 		self.autoStopTimer = autoStopTimer
 		self.timerScheduler = timerScheduler
 		self.now = now
+		if let settings = settingsStore?.load() {
+			apply(settings)
+		}
+		// Assigned last, so that applying the loaded settings does not save them again.
+		self.settingsStore = settingsStore
+	}
+
+	private func apply(_ settings: InsomniacSettings) {
+		mode = settings.mode
+		interval = settings.interval
+		cursorPattern = settings.cursorPattern
+		onlyWhenIdle = settings.onlyWhenIdle
+		pauseOnBattery = settings.pauseOnBattery
+		autoStopEnabled = settings.autoStopEnabled
+		autoStopDuration = settings.autoStopDuration
+	}
+
+	private func saveSettings() {
+		settingsStore?.save(InsomniacSettings(
+			mode: mode,
+			interval: interval,
+			cursorPattern: cursorPattern,
+			onlyWhenIdle: onlyWhenIdle,
+			pauseOnBattery: pauseOnBattery,
+			autoStopEnabled: autoStopEnabled,
+			autoStopDuration: autoStopDuration,
+		))
 	}
 
 	/// Toggles awake state. When turning on, `source` is stored for UI (e.g. menu bar pill).
