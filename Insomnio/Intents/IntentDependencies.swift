@@ -1,5 +1,5 @@
 //
-//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. All rights reserved.
+//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
 //
 
 /// Process-wide hand-off from `AppDependencies.create()` to the App Intent types.
