@@ -9,7 +9,7 @@ import TimerScheduler
 
 @Observable
 public final class Insomniac {
-	public enum Mode: CaseIterable {
+	public nonisolated enum Mode: String, CaseIterable, Codable, Sendable {
 		case moveCursor
 		case preventSleep
 	}
@@ -33,24 +33,52 @@ public final class Insomniac {
 	private var timer: TimerCancellable?
 	private var powerCheckTimer: TimerCancellable?
 	private var wasOnBattery = false
+	private var holdsAssertion = false
 	private var pendingActivationSource: ActivationSource?
+	@ObservationIgnored private var settingsStore: (any InsomniacSettingsStore)?
 
 	public static let idleThreshold: TimeInterval = 5.0
 
 	public private(set) var isActive: Bool = false
 	/// Set when `isActive` becomes `true`; cleared on `stop()`.
 	public private(set) var activationSource: ActivationSource?
-	public var mode: Mode = .moveCursor
-	public var interval: TimeInterval = 30.0
-	public var onlyWhenIdle: Bool = false
-	public var pauseOnBattery: Bool = false
-	public var autoStopEnabled: Bool = false
-	public var autoStopDuration: AutoStopDuration = .oneHour
-	public var cursorPattern: CursorPattern = .nudge
-	/// Single-subscriber hook fired on each `toggle(from:)` call. Owned by
-	/// `AutomationCoordinator` to track manual overrides — assigning from app
-	/// code will silently clobber the manual-override wiring, so don't.
-	public var onToggle: (() -> Void)?
+	public var mode: Mode = .moveCursor {
+		didSet { saveSettings() }
+	}
+
+	public var interval: TimeInterval = 30.0 {
+		didSet { saveSettings() }
+	}
+
+	public var onlyWhenIdle: Bool = false {
+		didSet { saveSettings() }
+	}
+
+	public var pauseOnBattery: Bool = false {
+		didSet {
+			saveSettings()
+			guard pauseOnBattery != oldValue, isActive, mode == .preventSleep else { return }
+			if !applyPowerPolicy() {
+				endSession()
+			}
+		}
+	}
+
+	public var autoStopEnabled: Bool = false {
+		didSet { saveSettings() }
+	}
+
+	public var autoStopDuration: AutoStopDuration = .oneHour {
+		didSet { saveSettings() }
+	}
+
+	public var cursorPattern: CursorPattern = .nudge {
+		didSet { saveSettings() }
+	}
+
+	/// Single subscriber: `AutomationCoordinator` owns it. Not called when macOS refuses the assertion during a session.
+	public var onSessionEnded: (() -> Void)?
+	/// Counts sleep assertions in `.preventSleep`, and cursor moves in `.moveCursor`.
 	public private(set) var activationCount: Int = 0
 	public private(set) var lastActivation: Date?
 	/// Rolling log of the most recent activation sessions, oldest-first. Capped at ``recentActivationsCapacity``.
@@ -75,6 +103,7 @@ public final class Insomniac {
 		autoStopTimer: (any AutoStopTimer)? = nil,
 		timerScheduler: any TimerScheduler,
 		now: @escaping () -> Date = { Date() },
+		settingsStore: (any InsomniacSettingsStore)? = nil,
 	) {
 		self.mouseMover = mouseMover
 		self.sleepPreventer = sleepPreventer
@@ -83,6 +112,33 @@ public final class Insomniac {
 		self.autoStopTimer = autoStopTimer
 		self.timerScheduler = timerScheduler
 		self.now = now
+		if let settings = settingsStore?.load() {
+			apply(settings)
+		}
+		// Assigned last, so that applying the loaded settings does not save them again.
+		self.settingsStore = settingsStore
+	}
+
+	private func apply(_ settings: InsomniacSettings) {
+		mode = settings.mode
+		interval = settings.interval
+		cursorPattern = settings.cursorPattern
+		onlyWhenIdle = settings.onlyWhenIdle
+		pauseOnBattery = settings.pauseOnBattery
+		autoStopEnabled = settings.autoStopEnabled
+		autoStopDuration = settings.autoStopDuration
+	}
+
+	private func saveSettings() {
+		settingsStore?.save(InsomniacSettings(
+			mode: mode,
+			interval: interval,
+			cursorPattern: cursorPattern,
+			onlyWhenIdle: onlyWhenIdle,
+			pauseOnBattery: pauseOnBattery,
+			autoStopEnabled: autoStopEnabled,
+			autoStopDuration: autoStopDuration,
+		))
 	}
 
 	/// Toggles awake state. When turning on, `source` is stored for UI (e.g. menu bar pill).
@@ -93,7 +149,6 @@ public final class Insomniac {
 			pendingActivationSource = source
 			start()
 		}
-		onToggle?()
 	}
 
 	/// Call immediately before `start()` when activation is not routed through `toggle(from:)`
@@ -102,40 +157,37 @@ public final class Insomniac {
 		pendingActivationSource = source
 	}
 
-	public func start() {
+	/// - Parameter sessionDuration: Ends this session after that time, whatever the auto-stop settings say.
+	public func start(stoppingAfter sessionDuration: AutoStopDuration? = nil) {
 		guard !isActive else { return }
-		activationSource = pendingActivationSource ?? .menuBar
+		let source = pendingActivationSource ?? .menuBar
 		pendingActivationSource = nil
-		isActive = true
-		recordActivationStart()
 		switch mode {
 		case .moveCursor:
 			scheduleTimer()
 
 		case .preventSleep:
-			// activationCount tracks each sleep-prevention assertion
-			// (start + battery↔AC transitions). In .moveCursor, it instead
-			// tracks each cursor nudge from keepAwake().
-			if pauseOnBattery, let powerSourceProvider, powerSourceProvider.isOnBatteryPower() {
-				wasOnBattery = true
-				schedulePowerCheckTimer()
-			} else {
-				sleepPreventer.createAssertion()
-				activationCount += 1
-				lastActivation = now()
-				if pauseOnBattery {
-					schedulePowerCheckTimer()
-				}
-			}
+			guard applyPowerPolicy() else { return }
 		}
-		if autoStopEnabled {
-			autoStopTimer?.start(duration: autoStopDuration) { [weak self] in
+		activationSource = source
+		isActive = true
+		recordActivationStart()
+		if let duration = sessionDuration ?? (autoStopEnabled ? autoStopDuration : nil) {
+			autoStopTimer?.start(duration: duration) { [weak self] in
 				self?.stop()
 			}
 		}
 	}
 
 	public func stop() {
+		let wasActive = isActive
+		endSession()
+		if wasActive {
+			onSessionEnded?()
+		}
+	}
+
+	private func endSession() {
 		let wasActive = isActive
 		isActive = false
 		activationSource = nil
@@ -145,7 +197,7 @@ public final class Insomniac {
 		powerCheckTimer?.invalidate()
 		powerCheckTimer = nil
 		wasOnBattery = false
-		sleepPreventer.releaseAssertion()
+		releaseAssertion()
 		autoStopTimer?.cancel()
 		if wasActive {
 			recordActivationEnd()
@@ -196,6 +248,37 @@ public final class Insomniac {
 		recentActivations[recentActivations.count - 1] = closed
 	}
 
+	/// - Returns: `false` when macOS refused the assertion.
+	private func applyPowerPolicy() -> Bool {
+		powerCheckTimer?.invalidate()
+		powerCheckTimer = nil
+		wasOnBattery = pauseOnBattery && powerSourceProvider?.isOnBatteryPower() == true
+		if wasOnBattery {
+			releaseAssertion()
+		} else {
+			guard createAssertion() else { return false }
+		}
+		if pauseOnBattery {
+			schedulePowerCheckTimer()
+		}
+		return true
+	}
+
+	private func createAssertion() -> Bool {
+		guard !holdsAssertion else { return true }
+		holdsAssertion = sleepPreventer.createAssertion()
+		if holdsAssertion {
+			activationCount += 1
+			lastActivation = now()
+		}
+		return holdsAssertion
+	}
+
+	private func releaseAssertion() {
+		sleepPreventer.releaseAssertion()
+		holdsAssertion = false
+	}
+
 	private func scheduleTimer() {
 		timer?.invalidate()
 		timer = timerScheduler.schedule(interval: interval, repeats: true) { [weak self] in
@@ -214,11 +297,12 @@ public final class Insomniac {
 		guard let powerSourceProvider else { return }
 		let onBattery = powerSourceProvider.isOnBatteryPower()
 		if onBattery, !wasOnBattery {
-			sleepPreventer.releaseAssertion()
+			releaseAssertion()
 		} else if !onBattery, wasOnBattery {
-			sleepPreventer.createAssertion()
-			activationCount += 1
-			lastActivation = now()
+			guard createAssertion() else {
+				endSession()
+				return
+			}
 		}
 		wasOnBattery = onBattery
 	}

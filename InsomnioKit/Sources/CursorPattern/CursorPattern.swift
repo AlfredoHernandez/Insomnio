@@ -8,7 +8,7 @@ public protocol CursorPatternStrategy: Sendable {
 	nonisolated func points(from origin: CGPoint) -> [CGPoint]
 }
 
-public nonisolated enum CursorPattern: CaseIterable, Hashable {
+public nonisolated enum CursorPattern: String, CaseIterable, Codable, Hashable, Sendable {
 	case nudge
 	case circle
 	case zigzag

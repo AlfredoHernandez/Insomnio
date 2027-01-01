@@ -35,6 +35,7 @@ struct AppDependencies {
 			powerSourceProvider: IOKitPowerSourceProvider(),
 			autoStopTimer: FoundationAutoStopTimer(timerScheduler: timerScheduler),
 			timerScheduler: timerScheduler,
+			settingsStore: UserDefaultsInsomniacSettingsStore(key: "io.alfredohdz.Insomnio.settings"),
 		)
 
 		let scheduleEvaluator = RuleBasedScheduleEvaluator(

@@ -29,5 +29,5 @@
 --enable initCoderUnavailable
 --enable blankLineAfterSwitchCase
 
---header "//\n//  Copyright © {year} Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.\n//"
+--header "//\n//  Copyright © {created.year} Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.\n//"
 --disable wrapIfExpressionBodies

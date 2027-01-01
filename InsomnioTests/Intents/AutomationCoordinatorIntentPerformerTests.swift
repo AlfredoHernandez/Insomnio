@@ -70,16 +70,19 @@ struct AutomationCoordinatorIntentPerformerTests {
 	}
 
 	@Test(arguments: [AutoStopDuration.thirtyMinutes, .oneHour, .twoHours, .fourHours] as [AutoStopDuration])
-	func `Start for duration enables auto-stop, sets duration and activates the model`(
+	func `Start for duration starts a session that stops after it, and keeps the auto-stop settings`(
 		_ duration: AutoStopDuration,
 	) {
-		let (sut, insomniac) = makeSUT()
+		let autoStopTimer = AutoStopTimerSpy()
+		let (sut, insomniac) = makeSUT(autoStopTimer: autoStopTimer)
 
 		sut.startForDuration(duration)
 
-		#expect(insomniac.autoStopEnabled == true)
-		#expect(insomniac.autoStopDuration == duration)
+		#expect(autoStopTimer.receivedMessages == [.start(duration.seconds)])
+		#expect(insomniac.autoStopEnabled == false)
+		#expect(insomniac.autoStopDuration == .oneHour)
 		#expect(insomniac.isActive == true)
+		#expect(insomniac.activationSource == .shortcutsIntent)
 	}
 
 	@Test
@@ -92,8 +95,7 @@ struct AutomationCoordinatorIntentPerformerTests {
 
 		sut.startForDuration(.fourHours)
 
-		#expect(insomniac.autoStopEnabled == true)
-		#expect(insomniac.autoStopDuration == .fourHours)
+		#expect(insomniac.autoStopDuration == .oneHour)
 		#expect(insomniac.isActive == true)
 		#expect(autoStopTimer.receivedMessages == [
 			.start(AutoStopDuration.oneHour.seconds),

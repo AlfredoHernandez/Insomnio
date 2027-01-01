@@ -3,6 +3,8 @@
 //
 
 import AppRulesTesting
+import AutoStop
+import AutoStopTesting
 @_spi(Testing) import Automation
 import Insomniac
 import InsomniacTesting
@@ -57,21 +59,76 @@ struct AutomationCoordinatorTests {
 	}
 
 	@Test
-	func `Evaluate with manual override does not undo user action`() {
+	func `Evaluate does not undo a manual stop during an active rule`() {
 		let (sut, schedule, _, insomniac, _) = makeSUT()
 		schedule.stubbedShouldBeActive = true
 		sut.evaluate()
 		#expect(insomniac.isActive == true)
 
 		insomniac.stop()
-		sut.notifyManualToggle()
 
 		sut.evaluate()
 		#expect(insomniac.isActive == false)
 	}
 
 	@Test
-	func `Toggle from user fires onToggle hook setting manual override`() {
+	func `Auto-stop during an active rule does not start a new session`() {
+		let autoStopTimer = AutoStopTimerSpy()
+		let (sut, schedule, _, insomniac, _) = makeSUT(autoStopTimer: autoStopTimer)
+		insomniac.autoStopEnabled = true
+		schedule.stubbedShouldBeActive = true
+		sut.evaluate()
+
+		autoStopTimer.simulateExpiration()
+		sut.evaluate()
+
+		#expect(insomniac.isActive == false)
+	}
+
+	@Test
+	func `Stop before a rule begins does not skip that rule`() {
+		let (sut, schedule, _, insomniac, _) = makeSUT()
+		sut.evaluate()
+		insomniac.toggle(from: .menuBar)
+		insomniac.toggle(from: .menuBar)
+
+		schedule.stubbedShouldBeActive = true
+		sut.evaluate()
+
+		#expect(insomniac.isActive == true)
+		#expect(insomniac.activationSource == .automation)
+	}
+
+	@Test
+	func `Rule ending does not stop a session started by hand`() {
+		let (sut, schedule, _, insomniac, _) = makeSUT()
+		insomniac.toggle(from: .mainWindow)
+		schedule.stubbedShouldBeActive = true
+		sut.evaluate()
+
+		schedule.stubbedShouldBeActive = false
+		sut.evaluate()
+
+		#expect(insomniac.isActive == true)
+		#expect(insomniac.activationSource == .mainWindow)
+	}
+
+	@Test
+	func `Session started by hand during a paused rule outlives the rule`() {
+		let (sut, schedule, _, insomniac, _) = makeSUT()
+		schedule.stubbedShouldBeActive = true
+		sut.evaluate()
+		insomniac.toggle(from: .menuBar)
+		insomniac.toggle(from: .menuBar)
+
+		schedule.stubbedShouldBeActive = false
+		sut.evaluate()
+
+		#expect(insomniac.isActive == true)
+	}
+
+	@Test
+	func `Toggle off by the user is not undone during an active rule`() {
 		let (sut, schedule, _, insomniac, _) = makeSUT()
 		schedule.stubbedShouldBeActive = true
 		sut.evaluate()
@@ -85,12 +142,11 @@ struct AutomationCoordinatorTests {
 	}
 
 	@Test
-	func `Evaluate clears manual override when automation agrees with state`() {
+	func `Automation starts again at the next rule after a manual stop`() {
 		let (sut, schedule, _, insomniac, _) = makeSUT()
 		schedule.stubbedShouldBeActive = true
 		sut.evaluate()
 		insomniac.stop()
-		sut.notifyManualToggle()
 
 		schedule.stubbedShouldBeActive = false
 		sut.evaluate()
@@ -140,12 +196,11 @@ struct AutomationCoordinatorTests {
 	@Test
 	func `Start monitoring timer fire calls evaluate`() {
 		let (sut, schedule, _, insomniac, timerScheduler) = makeSUT()
-		schedule.stubbedShouldBeActive = true
 
 		sut.startMonitoring()
-		#expect(insomniac.isActive == true)
+		#expect(insomniac.isActive == false)
 
-		insomniac.stop()
+		schedule.stubbedShouldBeActive = true
 		timerScheduler.fire(at: 0)
 
 		#expect(insomniac.isActive == true)
@@ -178,7 +233,7 @@ struct AutomationCoordinatorTests {
 
 	// MARK: - Helpers
 
-	private func makeSUT() -> (
+	private func makeSUT(autoStopTimer: AutoStopTimerSpy? = nil) -> (
 		sut: AutomationCoordinator,
 		schedule: ScheduleEvaluatorSpy,
 		appRules: AppRulesEvaluatorSpy,
@@ -190,6 +245,7 @@ struct AutomationCoordinatorTests {
 		let insomniac = Insomniac(
 			mouseMover: MouseMoverSpy(),
 			sleepPreventer: SleepPreventerSpy(),
+			autoStopTimer: autoStopTimer,
 			timerScheduler: TimerSchedulerSpy(),
 		)
 		let timerScheduler = TimerSchedulerSpy()
