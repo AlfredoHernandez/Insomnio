@@ -59,7 +59,7 @@ public final class Insomniac {
 			saveSettings()
 			guard pauseOnBattery != oldValue, isActive, mode == .preventSleep else { return }
 			if !applyPowerPolicy() {
-				stop()
+				endSession()
 			}
 		}
 	}
@@ -76,7 +76,7 @@ public final class Insomniac {
 		didSet { saveSettings() }
 	}
 
-	/// Single subscriber: `AutomationCoordinator` owns it to tell its own stops from the others.
+	/// Single subscriber: `AutomationCoordinator` owns it. Not called when macOS refuses the assertion during a session.
 	public var onSessionEnded: (() -> Void)?
 	/// Counts sleep assertions in `.preventSleep`, and cursor moves in `.moveCursor`.
 	public private(set) var activationCount: Int = 0
@@ -181,6 +181,14 @@ public final class Insomniac {
 
 	public func stop() {
 		let wasActive = isActive
+		endSession()
+		if wasActive {
+			onSessionEnded?()
+		}
+	}
+
+	private func endSession() {
+		let wasActive = isActive
 		isActive = false
 		activationSource = nil
 		pendingActivationSource = nil
@@ -193,7 +201,6 @@ public final class Insomniac {
 		autoStopTimer?.cancel()
 		if wasActive {
 			recordActivationEnd()
-			onSessionEnded?()
 		}
 	}
 
@@ -293,7 +300,7 @@ public final class Insomniac {
 			releaseAssertion()
 		} else if !onBattery, wasOnBattery {
 			guard createAssertion() else {
-				stop()
+				endSession()
 				return
 			}
 		}

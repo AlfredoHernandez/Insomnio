@@ -369,6 +369,26 @@ struct InsomniacTests {
 	}
 
 	@Test
+	func `Session ended by a refused assertion is not reported as ended by the person`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		powerSourceProvider.stubbedIsOnBattery = true
+		let timerScheduler = TimerSchedulerSpy()
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider, timerScheduler: timerScheduler)
+		var reportedEnds = 0
+		sut.onSessionEnded = { reportedEnds += 1 }
+		sut.mode = .preventSleep
+		sut.pauseOnBattery = true
+		sut.start()
+		sleepPreventer.stubbedCreateResult = false
+
+		powerSourceProvider.stubbedIsOnBattery = false
+		timerScheduler.fire(at: 0)
+
+		#expect(sut.isActive == false)
+		#expect(reportedEnds == 0)
+	}
+
+	@Test
 	func `Pause on battery changed while plugged in does not count a new assertion`() {
 		let (sut, _, _) = makeSUT(powerSourceProvider: PowerSourceProviderSpy())
 		sut.mode = .preventSleep

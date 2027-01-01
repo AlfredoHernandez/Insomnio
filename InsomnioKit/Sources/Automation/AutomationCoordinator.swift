@@ -16,7 +16,6 @@ public final class AutomationCoordinator: AutomationCoordinating {
 	private let timerScheduler: any TimerScheduler
 	private var timer: TimerCancellable?
 	private var policy = AutomationPolicy()
-	private var isStoppingSession = false
 	private let logger = Logger(subsystem: "io.alfredohdz.Insomnio", category: "AutomationCoordinator")
 
 	public init(
@@ -46,7 +45,7 @@ public final class AutomationCoordinator: AutomationCoordinating {
 	}
 
 	private func sessionEnded() {
-		guard !isStoppingSession, rulesWantSession() else { return }
+		guard rulesWantSession() else { return }
 		policy.sessionEndedByUserOrAutoStop()
 	}
 
@@ -74,9 +73,7 @@ public final class AutomationCoordinator: AutomationCoordinating {
 
 		case .stop:
 			logger.info("Automation deactivating Insomniac")
-			isStoppingSession = true
 			insomniac.stop()
-			isStoppingSession = false
 		}
 	}
 }
