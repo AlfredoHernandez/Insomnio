@@ -33,6 +33,7 @@ public final class Insomniac {
 	private var timer: TimerCancellable?
 	private var powerCheckTimer: TimerCancellable?
 	private var wasOnBattery = false
+	private var holdsAssertion = false
 	private var pendingActivationSource: ActivationSource?
 	@ObservationIgnored private var settingsStore: (any InsomniacSettingsStore)?
 
@@ -57,7 +58,9 @@ public final class Insomniac {
 		didSet {
 			saveSettings()
 			guard pauseOnBattery != oldValue, isActive, mode == .preventSleep else { return }
-			applyPowerPolicy()
+			if !applyPowerPolicy() {
+				stop()
+			}
 		}
 	}
 
@@ -75,6 +78,7 @@ public final class Insomniac {
 
 	/// Single subscriber: `AutomationCoordinator` owns it to tell its own stops from the others.
 	public var onSessionEnded: (() -> Void)?
+	/// Counts sleep assertions in `.preventSleep`, and cursor moves in `.moveCursor`.
 	public private(set) var activationCount: Int = 0
 	public private(set) var lastActivation: Date?
 	/// Rolling log of the most recent activation sessions, oldest-first. Capped at ``recentActivationsCapacity``.
@@ -153,7 +157,8 @@ public final class Insomniac {
 		pendingActivationSource = source
 	}
 
-	public func start() {
+	/// - Parameter sessionDuration: Ends this session after that time, whatever the auto-stop settings say.
+	public func start(stoppingAfter sessionDuration: AutoStopDuration? = nil) {
 		guard !isActive else { return }
 		let source = pendingActivationSource ?? .menuBar
 		pendingActivationSource = nil
@@ -167,8 +172,8 @@ public final class Insomniac {
 		activationSource = source
 		isActive = true
 		recordActivationStart()
-		if autoStopEnabled {
-			autoStopTimer?.start(duration: autoStopDuration) { [weak self] in
+		if let duration = sessionDuration ?? (autoStopEnabled ? autoStopDuration : nil) {
+			autoStopTimer?.start(duration: duration) { [weak self] in
 				self?.stop()
 			}
 		}
@@ -184,7 +189,7 @@ public final class Insomniac {
 		powerCheckTimer?.invalidate()
 		powerCheckTimer = nil
 		wasOnBattery = false
-		sleepPreventer.releaseAssertion()
+		releaseAssertion()
 		autoStopTimer?.cancel()
 		if wasActive {
 			recordActivationEnd()
@@ -236,15 +241,13 @@ public final class Insomniac {
 		recentActivations[recentActivations.count - 1] = closed
 	}
 
-	/// In `.preventSleep`, `activationCount` counts assertions; in `.moveCursor`, cursor moves.
 	/// - Returns: `false` when macOS refused the assertion.
-	@discardableResult
 	private func applyPowerPolicy() -> Bool {
 		powerCheckTimer?.invalidate()
 		powerCheckTimer = nil
 		wasOnBattery = pauseOnBattery && powerSourceProvider?.isOnBatteryPower() == true
 		if wasOnBattery {
-			sleepPreventer.releaseAssertion()
+			releaseAssertion()
 		} else {
 			guard createAssertion() else { return false }
 		}
@@ -255,10 +258,18 @@ public final class Insomniac {
 	}
 
 	private func createAssertion() -> Bool {
-		guard sleepPreventer.createAssertion() else { return false }
-		activationCount += 1
-		lastActivation = now()
-		return true
+		guard !holdsAssertion else { return true }
+		holdsAssertion = sleepPreventer.createAssertion()
+		if holdsAssertion {
+			activationCount += 1
+			lastActivation = now()
+		}
+		return holdsAssertion
+	}
+
+	private func releaseAssertion() {
+		sleepPreventer.releaseAssertion()
+		holdsAssertion = false
 	}
 
 	private func scheduleTimer() {
@@ -279,9 +290,12 @@ public final class Insomniac {
 		guard let powerSourceProvider else { return }
 		let onBattery = powerSourceProvider.isOnBatteryPower()
 		if onBattery, !wasOnBattery {
-			sleepPreventer.releaseAssertion()
+			releaseAssertion()
 		} else if !onBattery, wasOnBattery {
-			_ = createAssertion()
+			guard createAssertion() else {
+				stop()
+				return
+			}
 		}
 		wasOnBattery = onBattery
 	}

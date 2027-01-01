@@ -337,6 +337,62 @@ struct InsomniacTests {
 	}
 
 	@Test
+	func `Assertion refused when pause on battery is turned off ends the session`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		powerSourceProvider.stubbedIsOnBattery = true
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider)
+		sut.mode = .preventSleep
+		sut.pauseOnBattery = true
+		sut.start()
+		sleepPreventer.stubbedCreateResult = false
+
+		sut.pauseOnBattery = false
+
+		#expect(sut.isActive == false)
+	}
+
+	@Test
+	func `Assertion refused when power returns ends the session`() {
+		let powerSourceProvider = PowerSourceProviderSpy()
+		powerSourceProvider.stubbedIsOnBattery = true
+		let timerScheduler = TimerSchedulerSpy()
+		let (sut, _, sleepPreventer) = makeSUT(powerSourceProvider: powerSourceProvider, timerScheduler: timerScheduler)
+		sut.mode = .preventSleep
+		sut.pauseOnBattery = true
+		sut.start()
+		sleepPreventer.stubbedCreateResult = false
+
+		powerSourceProvider.stubbedIsOnBattery = false
+		timerScheduler.fire(at: 0)
+
+		#expect(sut.isActive == false)
+	}
+
+	@Test
+	func `Pause on battery changed while plugged in does not count a new assertion`() {
+		let (sut, _, _) = makeSUT(powerSourceProvider: PowerSourceProviderSpy())
+		sut.mode = .preventSleep
+		sut.start()
+
+		sut.pauseOnBattery = true
+		sut.pauseOnBattery = false
+
+		#expect(sut.activationCount == 1)
+	}
+
+	@Test
+	func `Start with a duration stops after it and keeps the auto-stop settings`() {
+		let autoStopTimer = AutoStopTimerSpy()
+		let (sut, _, _) = makeSUT(autoStopTimer: autoStopTimer)
+
+		sut.start(stoppingAfter: .twoHours)
+
+		#expect(autoStopTimer.receivedMessages == [.start(AutoStopDuration.twoHours.seconds)])
+		#expect(sut.autoStopEnabled == false)
+		#expect(sut.autoStopDuration == .oneHour)
+	}
+
+	@Test
 	func `Toggle starts when inactive`() {
 		let (sut, _, _) = makeSUT()
 
