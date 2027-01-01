@@ -57,7 +57,7 @@ struct NextUpCard: View {
 	) -> some View {
 		HStack(spacing: 12) {
 			Image(systemName: icon)
-				.font(.system(size: 18, weight: .semibold))
+				.font(.title3.weight(.semibold))
 				.foregroundStyle(.abyssAccent)
 				.frame(width: 26)
 
@@ -66,7 +66,7 @@ struct NextUpCard: View {
 					.font(.caption.weight(.medium))
 					.foregroundStyle(.abyssSecondary)
 				value
-					.font(.system(size: 14, weight: .medium, design: .rounded))
+					.font(.system(.body, design: .rounded, weight: .medium))
 					.monospacedDigit()
 			}
 

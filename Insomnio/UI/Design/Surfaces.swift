@@ -22,15 +22,10 @@ struct WindowBackdrop: View {
 }
 
 extension View {
-	/// A flat group inside the content. Glass is only for buttons and what floats.
 	func card(padding: CGFloat = 16, corner: CGFloat = Corner.medium) -> some View {
 		frame(maxWidth: .infinity, alignment: .leading)
 			.padding(padding)
-			.background(Color(nsColor: Abyss.card), in: .rect(cornerRadius: corner, style: .continuous))
-			.overlay {
-				RoundedRectangle(cornerRadius: corner, style: .continuous)
-					.strokeBorder(Color(nsColor: Abyss.cardEdge), lineWidth: 1)
-			}
+			.glassEffect(.regular, in: .rect(cornerRadius: corner, style: .continuous))
 	}
 
 	/// Keeps the content of a screen at a width that is easy to read in a large window.
@@ -81,11 +76,8 @@ struct SectionTitle: View {
 					.accessibilityHidden(true)
 			}
 			Text(title)
-				.textCase(.uppercase)
-				.kerning(0.8)
-				.foregroundStyle(.abyssSecondary)
 		}
-		.font(.system(size: 11, weight: .semibold))
+		.font(.headline)
 		.accessibilityAddTraits(.isHeader)
 	}
 }

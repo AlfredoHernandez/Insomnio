@@ -21,10 +21,10 @@ enum SettingsDestination: String, Hashable, CaseIterable {
 
 	var systemImage: String {
 		switch self {
-		case .dashboard: "rectangle.grid.2x2"
-		case .keepAwake: "cursorarrow.motionlines"
-		case .automation: "gearshape.2"
-		case .general: "slider.horizontal.3"
+		case .dashboard: "gauge.with.needle"
+		case .keepAwake: "eye"
+		case .automation: "calendar.badge.clock"
+		case .general: "gearshape"
 		}
 	}
 }

@@ -73,10 +73,12 @@ private struct MetricTile: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
-			SectionTitle(title)
+			Text(title)
+				.font(.caption.weight(.medium))
+				.foregroundStyle(.abyssSecondary)
 
 			value
-				.font(.system(size: 17, weight: .semibold, design: .rounded))
+				.font(.system(.title3, design: .rounded, weight: .semibold))
 				.monospacedDigit()
 				.lineLimit(2)
 				.minimumScaleFactor(0.8)

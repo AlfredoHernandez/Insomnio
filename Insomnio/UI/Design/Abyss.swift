@@ -14,7 +14,7 @@ nonisolated enum Abyss {
 	static let twilight = NSColor(light: 0xD5E4FF, dark: 0x10294A, lightAlpha: 0.8, darkAlpha: 0.8)
 	/// Turquoise in dark. In light it is a deep green, because turquoise cannot be read on white.
 	static let accent = NSColor(light: 0x096C5B, dark: 0x4DE1C1)
-	/// Has white text on it, so it is the same in light and dark.
+	/// Has white text on it, so it is the same in light and dark. The `AccentColor` asset has the same value: the sidebar's selection takes it.
 	static let accentFill = NSColor(light: 0x096C5B, dark: 0x096C5B)
 	static let wash = NSColor(light: 0x1FB597, dark: 0x4DE1C1, lightAlpha: 0.14, darkAlpha: 0.14)
 	static let textSecondary = NSColor(light: 0x4A5568, dark: 0xA9B4CC)

@@ -4,46 +4,50 @@
 
 import SwiftUI
 
-/// Draws its own selection: the one of macOS puts white text on the turquoise, which cannot be read.
 struct Sidebar: View {
 	@Binding var selection: SettingsDestination
 	let isActive: Bool
 
 	var body: some View {
-		VStack(alignment: .leading, spacing: 4) {
+		List(selection: listSelection) {
 			ForEach(SettingsDestination.allCases, id: \.self) { destination in
-				row(destination)
+				Label {
+					Text(destination.title)
+				} icon: {
+					Image(systemName: destination.systemImage)
+						.foregroundStyle(selection == destination ? AnyShapeStyle(.white) : AnyShapeStyle(.abyssAccent))
+				}
 			}
-
-			Spacer()
-
+		}
+		.listStyle(.sidebar)
+		.safeAreaInset(edge: .bottom, alignment: .leading) {
 			HStack(spacing: 8) {
 				StateOrb(isActive: isActive, size: 24)
 				Text(isActive ? "status_active" : "status_inactive")
 					.font(.caption.weight(.medium))
-					.foregroundStyle(.abyssSecondary)
+					.foregroundStyle(.secondary)
 			}
-			.padding(.horizontal, 8)
+			.padding(.horizontal, 14)
+			.padding(.bottom, 10)
 			.accessibilityElement(children: .combine)
 		}
-		.padding(10)
-		.background { WindowBackdrop() }
 	}
 
-	private func row(_ destination: SettingsDestination) -> some View {
-		let isSelected = selection == destination
-		return Button {
-			selection = destination
-		} label: {
-			Label(destination.title, systemImage: destination.systemImage)
-				.foregroundStyle(isSelected ? AnyShapeStyle(.abyssAccent) : AnyShapeStyle(.primary))
-				.frame(maxWidth: .infinity, alignment: .leading)
-				.padding(.horizontal, 10)
-				.padding(.vertical, 7)
-				.background(isSelected ? Color(nsColor: Abyss.wash) : .clear, in: .rect(cornerRadius: Corner.small, style: .continuous))
-				.contentShape(.rect)
-		}
-		.buttonStyle(.plain)
-		.accessibilityAddTraits(isSelected ? .isSelected : [])
+	/// A click on the selected row would clear the selection: the list allows none, the window needs one.
+	private var listSelection: Binding<SettingsDestination?> {
+		Binding(
+			get: { selection },
+			set: { newValue in
+				if let newValue {
+					selection = newValue
+				}
+			},
+		)
 	}
+}
+
+#Preview {
+	@Previewable @State var selection: SettingsDestination = .dashboard
+	Sidebar(selection: $selection, isActive: true)
+		.frame(width: 200, height: 400)
 }

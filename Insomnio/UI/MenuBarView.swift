@@ -22,7 +22,7 @@ struct MenuBarView: View {
 
 				VStack(alignment: .leading, spacing: 2) {
 					Text(insomniac.isActive ? "status_active" : "status_inactive")
-						.font(.system(size: 17, weight: .semibold, design: .rounded))
+						.font(.system(.title3, design: .rounded, weight: .semibold))
 					Text(modeLabel)
 						.font(.caption)
 						.foregroundStyle(.abyssSecondary)

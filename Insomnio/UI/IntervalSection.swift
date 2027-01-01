@@ -89,7 +89,7 @@ struct IntervalSection: View {
 				let maxIndex = Double(Self.steps.count - 1)
 				ForEach(Self.tickLabels, id: \.index) { tick in
 					Text(tick.label)
-						.font(.system(size: 10))
+						.font(.caption2)
 						.foregroundStyle(.abyssSecondary)
 						.fixedSize()
 						.position(

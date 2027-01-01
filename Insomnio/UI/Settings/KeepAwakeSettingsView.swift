@@ -13,6 +13,12 @@ struct KeepAwakeSettingsView: View {
 	var body: some View {
 		ScrollView {
 			VStack(alignment: .leading, spacing: 14) {
+				if insomniac.isActive {
+					Label("keep_awake_locked_hint", systemImage: "lock.fill")
+						.font(.callout)
+						.foregroundStyle(.abyssSecondary)
+				}
+
 				ModeSection(mode: $insomniac.mode, isDisabled: insomniac.isActive)
 
 				if insomniac.mode == .moveCursor {

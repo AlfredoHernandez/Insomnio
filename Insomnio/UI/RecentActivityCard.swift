@@ -57,7 +57,7 @@ struct RecentActivityCard: View {
 		.chartXAxis {
 			AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
 				AxisValueLabel(format: .dateTime.hour())
-					.font(.system(size: 9))
+					.font(.caption2)
 					.foregroundStyle(.abyssSecondary)
 			}
 		}
@@ -69,18 +69,18 @@ struct RecentActivityCard: View {
 			ForEach(lastEvents) { event in
 				HStack(spacing: 10) {
 					Text(event.startDate.formatted(date: .omitted, time: .shortened))
-						.font(.system(size: 11, weight: .medium, design: .rounded))
+						.font(.system(.callout, design: .rounded, weight: .medium))
 						.monospacedDigit()
-						.frame(width: 58, alignment: .leading)
+						.frame(width: 70, alignment: .leading)
 
 					Text(event.source.titleKey)
-						.font(.system(size: 11))
+						.font(.callout)
 						.foregroundStyle(.abyssSecondary)
 
 					Spacer()
 
 					Text(durationLabel(for: event))
-						.font(.system(size: 11, weight: .medium, design: .rounded))
+						.font(.system(.callout, design: .rounded, weight: .medium))
 						.monospacedDigit()
 						.foregroundStyle(.abyssSecondary)
 				}

@@ -11,14 +11,23 @@ final class MenuBarPopoverController {
 	enum IconState {
 		case idle
 		case active
-		case activeWithAutoStop
 
 		var symbolName: String {
 			switch self {
 			case .idle: "moon.zzz"
-			case .active: "moon.zzz.fill"
-			case .activeWithAutoStop: "hourglass"
+			case .active: "eye.fill"
 			}
+		}
+
+		var accessibilityDescription: String {
+			switch self {
+			case .idle: String(localized: "status_inactive")
+			case .active: String(localized: "status_active")
+			}
+		}
+
+		var image: NSImage? {
+			NSImage(systemSymbolName: symbolName, accessibilityDescription: accessibilityDescription)
 		}
 	}
 
@@ -37,13 +46,13 @@ final class MenuBarPopoverController {
 		actionHandler.popover = popover
 		actionHandler.statusItem = statusItem
 
-		statusItem.button?.image = NSImage(systemSymbolName: initialState.symbolName, accessibilityDescription: "Insomnio")
+		statusItem.button?.image = initialState.image
 		statusItem.button?.action = #selector(ActionHandler.togglePopover)
 		statusItem.button?.target = actionHandler
 	}
 
 	func updateIcon(_ state: IconState) {
-		statusItem.button?.image = NSImage(systemSymbolName: state.symbolName, accessibilityDescription: "Insomnio")
+		statusItem.button?.image = state.image
 	}
 
 	func observeActive(_ insomniac: Insomniac) {
@@ -55,7 +64,6 @@ final class MenuBarPopoverController {
 	private func trackActiveChanges(_ insomniac: Insomniac) {
 		withObservationTracking {
 			_ = insomniac.isActive
-			_ = insomniac.autoStopIsRunning
 		} onChange: { [weak self, weak insomniac] in
 			// `onChange` fires from the Observation runtime in a nonisolated
 			// context, so the hop to `@MainActor` is required — without it the
@@ -74,8 +82,7 @@ final class MenuBarPopoverController {
 	}
 
 	private static func iconState(for insomniac: Insomniac) -> IconState {
-		guard insomniac.isActive else { return .idle }
-		return insomniac.autoStopIsRunning ? .activeWithAutoStop : .active
+		insomniac.isActive ? .active : .idle
 	}
 }
 

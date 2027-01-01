@@ -46,6 +46,12 @@ struct AccessibilityPermissionBanner: View {
 			}
 		}
 		.onAppear { isGranted = checker.isGranted }
+		.task {
+			// The permission changes in System Settings, so the person comes back to this app afterwards.
+			for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification) {
+				isGranted = checker.isGranted
+			}
+		}
 	}
 }
 

@@ -63,10 +63,10 @@ private struct ScheduleRuleRow: View {
 	var body: some View {
 		HStack(spacing: 8) {
 			VStack(alignment: .leading, spacing: 2) {
-				Text(weekdayText)
-					.font(.system(size: 11, weight: .medium))
 				Text(timeRangeText)
-					.font(.system(size: 11))
+					.monospacedDigit()
+				Text(weekdayText)
+					.font(.callout)
 					.foregroundStyle(.abyssSecondary)
 			}
 
@@ -81,22 +81,23 @@ private struct ScheduleRuleRow: View {
 				},
 			))
 			.toggleStyle(.switch)
-			.controlSize(.mini)
+			.controlSize(.small)
 			.labelsHidden()
+			.accessibilityLabel(Text(verbatim: "\(timeRangeText), \(weekdayText)"))
 
-			Button {
+			Button(role: .destructive) {
 				onDelete(rule.id)
 			} label: {
-				Image(systemName: "minus.circle.fill")
-					.foregroundStyle(.abyssDanger)
+				Label("rule_delete", systemImage: "trash")
 			}
-			.buttonStyle(.plain)
+			.labelStyle(.iconOnly)
+			.buttonStyle(.borderless)
 		}
 		.padding(.vertical, 2)
 	}
 
 	private var weekdayText: String {
-		rule.weekdays.sorted().map(\.shortLabel).joined(separator: " ")
+		rule.weekdays.sorted().map(\.shortLabel).joined(separator: ", ")
 	}
 
 	private var timeRangeText: String {
@@ -123,6 +124,15 @@ private struct ScheduleRuleEditor: View {
 
 	@State private var startTime = Date()
 	@State private var endTime = Date()
+
+	private var editedRule: ScheduleRule {
+		var edited = rule
+		edited.startHour = Calendar.current.component(.hour, from: startTime)
+		edited.startMinute = Calendar.current.component(.minute, from: startTime)
+		edited.endHour = Calendar.current.component(.hour, from: endTime)
+		edited.endMinute = Calendar.current.component(.minute, from: endTime)
+		return edited
+	}
 
 	var body: some View {
 		VStack(spacing: 16) {
@@ -166,25 +176,30 @@ private struct ScheduleRuleEditor: View {
 				}
 			}
 
+			if !editedRule.coversTime {
+				Label("schedule_same_time_hint", systemImage: "exclamationmark.triangle.fill")
+					.font(.callout)
+					.foregroundStyle(.abyssWarning)
+					.frame(maxWidth: .infinity, alignment: .leading)
+			}
+
 			HStack {
 				Button("schedule_cancel", action: onCancel)
 					.secondaryButton()
+					.keyboardShortcut(.cancelAction)
 
 				Spacer()
 
 				Button("schedule_save") {
-					rule.startHour = Calendar.current.component(.hour, from: startTime)
-					rule.startMinute = Calendar.current.component(.minute, from: startTime)
-					rule.endHour = Calendar.current.component(.hour, from: endTime)
-					rule.endMinute = Calendar.current.component(.minute, from: endTime)
-					onSave(rule)
+					onSave(editedRule)
 				}
 				.primaryButton()
-				.disabled(rule.weekdays.isEmpty)
+				.keyboardShortcut(.defaultAction)
+				.disabled(rule.weekdays.isEmpty || !editedRule.coversTime)
 			}
 		}
 		.padding(20)
-		.frame(width: 320)
+		.frame(width: 380)
 		.abyssRoot()
 		.onAppear {
 			startTime = dateFrom(hour: rule.startHour, minute: rule.startMinute)
@@ -203,13 +218,16 @@ private struct WeekdayButton: View {
 	var body: some View {
 		Button(action: onToggle) {
 			Text(day.shortLabel)
-				.font(.system(size: 11, weight: .medium))
-				.frame(width: 28, height: 28)
-				.background(isSelected ? Color.abyssFill : Color.clear)
+				.font(.caption.weight(.medium))
+				.lineLimit(1)
+				.minimumScaleFactor(0.8)
+				.frame(maxWidth: .infinity, minHeight: 28)
+				.background(isSelected ? Color.abyssFill : Color.clear, in: .capsule)
 				.foregroundStyle(isSelected ? .white : .primary)
-				.clipShape(Circle())
-				.overlay(Circle().stroke(.secondary.opacity(0.3), lineWidth: 1))
+				.overlay(Capsule().stroke(.secondary.opacity(0.3), lineWidth: 1))
+				.contentShape(.capsule)
 		}
 		.buttonStyle(.plain)
+		.accessibilityAddTraits(isSelected ? .isSelected : [])
 	}
 }

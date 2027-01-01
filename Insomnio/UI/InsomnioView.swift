@@ -32,6 +32,19 @@ struct InsomnioView: View {
 			.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 			.navigationTitle(selection.title)
 			.background { WindowBackdrop() }
+			.toolbar {
+				ToolbarItem(placement: .primaryAction) {
+					Button {
+						insomniac.toggle(from: .mainWindow)
+					} label: {
+						Label(
+							insomniac.isActive ? "button_stop" : "button_start",
+							systemImage: insomniac.isActive ? "stop.fill" : "play.fill",
+						)
+					}
+					.labelStyle(.titleAndIcon)
+				}
+			}
 		}
 		.tint(.abyssAccent)
 		.frame(minWidth: 760, minHeight: 560)

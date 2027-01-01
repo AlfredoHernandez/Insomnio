@@ -676,13 +676,29 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time between activations:"
+            "value" : "Time between activations"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiempo entre activaciones:"
+            "value" : "Tiempo entre activaciones"
+          }
+        }
+      }
+    },
+    "keep_awake_locked_hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Insomnio to change these settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detén Insomnio para cambiar estos ajustes."
           }
         }
       }
@@ -1092,13 +1108,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cursor pattern:"
+            "value" : "Cursor pattern"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Patrón de cursor:"
+            "value" : "Patrón de cursor"
           }
         }
       }
@@ -1307,6 +1323,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hora de fin"
+          }
+        }
+      }
+    },
+    "rule_delete" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete rule"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar regla"
+          }
+        }
+      }
+    },
+    "schedule_same_time_hint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start and end must be different times."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El inicio y el fin deben ser horas distintas."
           }
         }
       }

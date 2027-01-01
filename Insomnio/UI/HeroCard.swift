@@ -14,7 +14,7 @@ struct HeroCard: View {
 
 			VStack(spacing: 4) {
 				Text(insomniac.isActive ? "hero_status_active" : "hero_status_idle")
-					.font(.system(size: 26, weight: .semibold, design: .rounded))
+					.font(.system(.title, design: .rounded, weight: .semibold))
 
 				Text(insomniac.isActive ? "hero_subtitle_active" : "hero_subtitle_idle")
 					.font(.callout)
@@ -27,7 +27,7 @@ struct HeroCard: View {
 
 			if insomniac.autoStopIsRunning {
 				Label("hero_autostop_remaining \(insomniac.autoStopRemainingTime.formattedCountdown)", systemImage: "timer")
-					.font(.system(size: 14, weight: .medium, design: .rounded))
+					.font(.system(.body, design: .rounded, weight: .medium))
 					.monospacedDigit()
 			}
 

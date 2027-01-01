@@ -43,7 +43,10 @@ struct AppRulesSection: View {
 		.card()
 		.sheet(isPresented: $showingAppPicker) {
 			AppPickerView(
-				availableApps: availableApps,
+				availableApps: {
+					let taken = Set(appRulesEvaluator.rules.map(\.bundleIdentifier))
+					return availableApps().filter { !taken.contains($0.bundleID) }
+				},
 				onSelect: { bundleID, name in
 					appRulesEvaluator.addRule(AppRule(bundleIdentifier: bundleID, displayName: name))
 					showingAppPicker = false
@@ -65,9 +68,8 @@ private struct AppRuleRow: View {
 		HStack(spacing: 8) {
 			VStack(alignment: .leading, spacing: 2) {
 				Text(rule.displayName)
-					.font(.system(size: 11, weight: .medium))
 				Text(rule.bundleIdentifier)
-					.font(.system(size: 10))
+					.font(.caption)
 					.foregroundStyle(.abyssSecondary)
 			}
 
@@ -82,16 +84,17 @@ private struct AppRuleRow: View {
 				},
 			))
 			.toggleStyle(.switch)
-			.controlSize(.mini)
+			.controlSize(.small)
 			.labelsHidden()
+			.accessibilityLabel(Text(verbatim: rule.displayName))
 
-			Button {
+			Button(role: .destructive) {
 				onDelete(rule.id)
 			} label: {
-				Image(systemName: "minus.circle.fill")
-					.foregroundStyle(.abyssDanger)
+				Label("rule_delete", systemImage: "trash")
 			}
-			.buttonStyle(.plain)
+			.labelStyle(.iconOnly)
+			.buttonStyle(.borderless)
 		}
 		.padding(.vertical, 2)
 	}
