@@ -2,6 +2,22 @@
 
 A macOS menu-bar utility that keeps your Mac awake by simulating user activity or creating a power assertion.
 
+## Screenshots
+
+Insomnio follows the appearance of macOS, dark or light.
+
+| Dark | Light |
+|:---:|:---:|
+| <img src="docs/screenshots/dashboard-dark.webp" width="410" alt="Dashboard in dark mode, active, with the last 24 hours"> | <img src="docs/screenshots/dashboard-light.webp" width="410" alt="Dashboard in light mode, active, with the last 24 hours"> |
+
+| Keep Awake | Automation |
+|:---:|:---:|
+| <img src="docs/screenshots/keep-awake.webp" width="410" alt="Keep Awake settings: mode, interval and cursor pattern"> | <img src="docs/screenshots/automation.webp" width="410" alt="Automation settings: auto-stop timer, schedule and per-app rules"> |
+
+<p align="center">
+  <img src="docs/screenshots/menu-bar.webp" width="259" alt="Menu bar panel while Insomnio is active">
+</p>
+
 ## Features
 
 - **Move Cursor** -- periodically moves the mouse in a configurable pattern (nudge, circle, zigzag, random) and returns it to its original position.
