@@ -100,6 +100,17 @@ struct NSEventGlobalShortcutManagerTests {
 	}
 
 	@Test
+	func `Fn held with the shortcut does not run the action`() throws {
+		let (sut, monitor) = makeSUT()
+		var runs = 0
+		sut.registerShortcut { runs += 1 }
+
+		try press(monitor, flags: [.control, .option, .command, .function])
+
+		#expect(runs == 0)
+	}
+
+	@Test
 	func `Caps Lock does not block the shortcut`() throws {
 		let (sut, monitor) = makeSUT()
 		var runs = 0
