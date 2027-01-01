@@ -92,6 +92,18 @@ struct InsomniacSettingsTests {
 		#expect(UserDefaultsInsomniacSettingsStore(key: "settings", defaults: defaults).load() == nil)
 	}
 
+	@Test
+	func `Settings saved by a version with fewer fields keep their values`() throws {
+		let suiteName = "test.settings.\(UUID().uuidString)"
+		let defaults = try #require(UserDefaults(suiteName: suiteName))
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		defaults.set(Data(#"{"mode":"preventSleep","interval":90}"#.utf8), forKey: "settings")
+
+		let loaded = UserDefaultsInsomniacSettingsStore(key: "settings", defaults: defaults).load()
+
+		#expect(loaded == InsomniacSettings(mode: .preventSleep, interval: 90))
+	}
+
 	/// Saved on disk: a renamed case would lose the setting of people who update.
 	@Test
 	func `Saved names of the choices do not change`() {
@@ -99,8 +111,6 @@ struct InsomniacSettingsTests {
 		#expect(CursorPattern.allCases.map(\.rawValue) == ["nudge", "circle", "zigzag", "random"])
 		#expect(AutoStopDuration.presets.map(\.rawValue) == ["thirtyMinutes", "oneHour", "twoHours", "fourHours"])
 	}
-
-	// MARK: - Helpers
 
 	struct Change: CustomTestStringConvertible {
 		let name: String
