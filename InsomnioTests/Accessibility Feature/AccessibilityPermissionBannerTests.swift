@@ -37,25 +37,29 @@ struct AccessibilityPermissionBannerTests {
 	}
 
 	@Test
-	func `Banner reads the permission again when the app becomes active while it is hidden`() async {
+	func `Hidden banner appears when the permission is gone and the app becomes active`() async {
 		let spy = AccessibilityPermissionCheckerSpy(isGranted: true)
 		let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 200), styleMask: [.borderless], backing: .buffered, defer: false)
 		window.isReleasedWhenClosed = false
-		window.contentView = NSHostingView(rootView: VStack {
+		// The banner sits next to other content, as in the app: alone in a window it listens even inside a `Group`.
+		let view = NSHostingView(rootView: VStack {
 			AccessibilityPermissionBanner(checker: spy)
 			Text(verbatim: "content")
 		})
+		window.contentView = view
 		window.orderFront(nil)
 		defer { window.close() }
 		let readsAtInit = spy.readCount
 		await yield(until: { spy.readCount > readsAtInit })
-		let readsOnScreen = spy.readCount
+		#expect(spy.readCount > readsAtInit)
+		let hiddenHeight = view.fittingSize.height
+		spy.stubbedIsGranted = false
 
-		await yield(until: { spy.readCount > readsOnScreen }) {
+		await yield(until: { view.fittingSize.height > hiddenHeight }) {
 			NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: nil)
 		}
 
-		#expect(spy.readCount > readsOnScreen)
+		#expect(view.fittingSize.height > hiddenHeight)
 	}
 
 	private func yield(until isDone: () -> Bool, each step: () -> Void = {}) async {
