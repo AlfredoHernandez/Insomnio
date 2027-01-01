@@ -66,6 +66,50 @@ struct NSEventGlobalShortcutManagerTests {
 		#expect(removeCountAfterFirst == removeCountAfterSecond)
 	}
 
+	@Test
+	func `Control Option Command I runs the action once`() throws {
+		let (sut, monitor) = makeSUT()
+		var runs = 0
+		sut.registerShortcut { runs += 1 }
+
+		try press(monitor, flags: [.control, .option, .command])
+
+		#expect(runs == 1)
+	}
+
+	@Test
+	func `Key repeat while the shortcut is held does not run the action`() throws {
+		let (sut, monitor) = makeSUT()
+		var runs = 0
+		sut.registerShortcut { runs += 1 }
+
+		try press(monitor, flags: [.control, .option, .command], isRepeat: true)
+
+		#expect(runs == 0)
+	}
+
+	@Test
+	func `Extra modifier does not run the action`() throws {
+		let (sut, monitor) = makeSUT()
+		var runs = 0
+		sut.registerShortcut { runs += 1 }
+
+		try press(monitor, flags: [.control, .option, .command, .shift])
+
+		#expect(runs == 0)
+	}
+
+	@Test
+	func `Caps Lock does not block the shortcut`() throws {
+		let (sut, monitor) = makeSUT()
+		var runs = 0
+		sut.registerShortcut { runs += 1 }
+
+		try press(monitor, flags: [.control, .option, .command, .capsLock])
+
+		#expect(runs == 1)
+	}
+
 	// MARK: - Memory Leak Tracking
 
 	@Test
@@ -83,6 +127,23 @@ struct NSEventGlobalShortcutManagerTests {
 	}
 
 	// MARK: - Helpers
+
+	private func press(_ monitor: KeyEventMonitorSpy, flags: NSEvent.ModifierFlags, isRepeat: Bool = false) throws {
+		let handler = try #require(monitor.globalHandler)
+		let event = try #require(NSEvent.keyEvent(
+			with: .keyDown,
+			location: .zero,
+			modifierFlags: flags,
+			timestamp: 0,
+			windowNumber: 0,
+			context: nil,
+			characters: "i",
+			charactersIgnoringModifiers: "i",
+			isARepeat: isRepeat,
+			keyCode: 34,
+		))
+		handler(event)
+	}
 
 	private func makeSUT() -> (NSEventGlobalShortcutManager, KeyEventMonitorSpy) {
 		let monitor = KeyEventMonitorSpy()

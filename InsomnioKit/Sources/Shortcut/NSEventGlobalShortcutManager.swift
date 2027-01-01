@@ -74,6 +74,7 @@ public final class NSEventGlobalShortcutManager: GlobalShortcutManager {
 
 	private func matchesShortcut(_ event: NSEvent) -> Bool {
 		event.keyCode == keyCode
-			&& event.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(requiredFlags)
+			&& !event.isARepeat
+			&& event.modifierFlags.intersection([.control, .option, .command, .shift]) == requiredFlags
 	}
 }
