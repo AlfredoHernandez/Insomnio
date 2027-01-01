@@ -20,10 +20,9 @@ public final class UserDefaultsRuleStore<Rule: Codable>: RuleStore {
 		do {
 			return try JSONDecoder().decode([Rule].self, from: data)
 		} catch {
-			// Surface decode failures (e.g., schema drift between app versions)
-			// so silent rule loss is observable in Console.app and crash reports.
-			// Returning an empty list preserves existing fail-safe behaviour.
+			// The next save replaces this data, so a copy stays where a later version can read it.
 			logger.error("Failed to decode rules: \(error.localizedDescription, privacy: .public)")
+			defaults.set(data, forKey: key + ".unreadable")
 			return []
 		}
 	}

@@ -52,6 +52,22 @@ struct UserDefaultsRuleStoreTests {
 	}
 
 	@Test
+	func `Unreadable rules are kept in a backup key before a save replaces them`() throws {
+		let suiteName = "test.rulestore.\(UUID().uuidString)"
+		let defaults = try #require(UserDefaults(suiteName: suiteName))
+		defer { defaults.removePersistentDomain(forName: suiteName) }
+		let unreadable = Data("not rules".utf8)
+		defaults.set(unreadable, forKey: "testRules")
+		let sut = UserDefaultsRuleStore<TestRule>(key: "testRules", defaults: defaults)
+
+		let loaded = sut.loadRules()
+		sut.saveRules([TestRule(id: 1, name: "a")])
+
+		#expect(loaded == [])
+		#expect(defaults.data(forKey: "testRules.unreadable") == unreadable)
+	}
+
+	@Test
 	func `makeSUT does not leak after save and load`() {
 		assertNoLeaks {
 			let suiteName = "test.rulestore.leak.\(UUID().uuidString)"
