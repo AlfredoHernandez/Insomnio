@@ -25,6 +25,7 @@ public final class RunningAppRulesEvaluator: AppRulesEvaluator {
 	}
 
 	public func addRule(_ rule: AppRule) {
+		guard !rules.contains(where: { $0.bundleIdentifier == rule.bundleIdentifier }) else { return }
 		rules.append(rule)
 		store.saveRules(rules)
 	}

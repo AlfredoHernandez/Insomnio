@@ -108,6 +108,16 @@ struct AppRulesEvaluatorTests {
 		#expect(store.receivedMessages == [.loadRules, .saveRules])
 	}
 
+	@Test
+	func `Adding an app that already has a rule keeps one rule`() {
+		let (sut, _, _) = makeSUT()
+		sut.addRule(AppRule(bundleIdentifier: "com.example.app", displayName: "Example"))
+
+		sut.addRule(AppRule(bundleIdentifier: "com.example.app", displayName: "Example"))
+
+		#expect(sut.rules.count == 1)
+	}
+
 	// MARK: - Memory Leak Tracking
 
 	@Test

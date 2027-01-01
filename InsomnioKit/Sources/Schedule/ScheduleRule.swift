@@ -30,6 +30,10 @@ public struct ScheduleRule: Codable, Equatable, Identifiable {
 		self.endMinute = endMinute
 		self.isEnabled = isEnabled
 	}
+
+	public var coversTime: Bool {
+		startHour != endHour || startMinute != endMinute
+	}
 }
 
 public enum Weekday: Int, Codable, CaseIterable, Comparable {
@@ -50,7 +54,7 @@ public enum Weekday: Int, Codable, CaseIterable, Comparable {
 	}
 
 	public var shortLabel: String {
-		let symbols = Calendar.current.veryShortStandaloneWeekdaySymbols
+		let symbols = Calendar.current.shortStandaloneWeekdaySymbols
 		let index = rawValue - 1
 		guard symbols.indices.contains(index) else { return "" }
 		return symbols[index]
