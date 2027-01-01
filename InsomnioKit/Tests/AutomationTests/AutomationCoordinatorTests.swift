@@ -1,5 +1,5 @@
 //
-//  Copyright © 2027 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
+//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
 //
 
 import AppRulesTesting
