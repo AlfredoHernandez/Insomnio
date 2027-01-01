@@ -1,5 +1,5 @@
 //
-//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
+//  Copyright © 2027 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
 //
 
 import AppRules
@@ -15,7 +15,8 @@ public final class AutomationCoordinator: AutomationCoordinating {
 	private let insomniac: Insomniac
 	private let timerScheduler: any TimerScheduler
 	private var timer: TimerCancellable?
-	private var manualOverrideActive = false
+	private var policy = AutomationPolicy()
+	private var isStoppingSession = false
 	private let logger = Logger(subsystem: "io.alfredohdz.Insomnio", category: "AutomationCoordinator")
 
 	public init(
@@ -28,7 +29,7 @@ public final class AutomationCoordinator: AutomationCoordinating {
 		self.appRulesEvaluator = appRulesEvaluator
 		self.insomniac = insomniac
 		self.timerScheduler = timerScheduler
-		insomniac.onToggle = { [weak self] in self?.notifyManualToggle() }
+		insomniac.onSessionEnded = { [weak self] in self?.sessionEnded() }
 	}
 
 	public func startMonitoring() {
@@ -44,35 +45,35 @@ public final class AutomationCoordinator: AutomationCoordinating {
 		timer = nil
 	}
 
-	/// - Important: exposed via SPI for testing; not part of the public API.
-	/// Called externally by `Insomniac.onToggle` and by the internal timer.
-	@_spi(Testing)
-	public func notifyManualToggle() {
-		manualOverrideActive = true
+	private func sessionEnded() {
+		guard !isStoppingSession else { return }
+		policy.sessionEndedByUserOrAutoStop()
 	}
 
 	/// - Important: exposed via SPI for testing; not part of the public API.
 	/// Called by the internal monitoring timer on each tick.
 	@_spi(Testing)
 	public func evaluate() {
-		let scheduleSaysActive = scheduleEvaluator.shouldBeActive()
-		let appRulesSayActive = appRulesEvaluator.shouldBeActive()
-		let automationWantsActive = scheduleSaysActive || appRulesSayActive
+		let rulesWantSession = scheduleEvaluator.shouldBeActive() || appRulesEvaluator.shouldBeActive()
+		let action = policy.decide(
+			rulesWantSession: rulesWantSession,
+			isActive: insomniac.isActive,
+			startedByAutomation: insomniac.activationSource == .automation,
+		)
+		switch action {
+		case .none:
+			break
 
-		if manualOverrideActive {
-			if automationWantsActive == insomniac.isActive {
-				manualOverrideActive = false
-			}
-			return
-		}
-
-		if automationWantsActive, !insomniac.isActive {
+		case .start:
 			logger.info("Automation activating Insomniac")
 			insomniac.registerActivationSource(.automation)
 			insomniac.start()
-		} else if !automationWantsActive, insomniac.isActive {
+
+		case .stop:
 			logger.info("Automation deactivating Insomniac")
+			isStoppingSession = true
 			insomniac.stop()
+			isStoppingSession = false
 		}
 	}
 }

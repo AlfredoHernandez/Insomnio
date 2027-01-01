@@ -1,5 +1,5 @@
 //
-//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
+//  Copyright © 2027 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
 //
 
 import AutoStop
@@ -47,10 +47,8 @@ public final class Insomniac {
 	public var autoStopEnabled: Bool = false
 	public var autoStopDuration: AutoStopDuration = .oneHour
 	public var cursorPattern: CursorPattern = .nudge
-	/// Single-subscriber hook fired on each `toggle(from:)` call. Owned by
-	/// `AutomationCoordinator` to track manual overrides — assigning from app
-	/// code will silently clobber the manual-override wiring, so don't.
-	public var onToggle: (() -> Void)?
+	/// Single subscriber: `AutomationCoordinator` owns it to tell its own stops from the others.
+	public var onSessionEnded: (() -> Void)?
 	public private(set) var activationCount: Int = 0
 	public private(set) var lastActivation: Date?
 	/// Rolling log of the most recent activation sessions, oldest-first. Capped at ``recentActivationsCapacity``.
@@ -93,7 +91,6 @@ public final class Insomniac {
 			pendingActivationSource = source
 			start()
 		}
-		onToggle?()
 	}
 
 	/// Call immediately before `start()` when activation is not routed through `toggle(from:)`
@@ -149,6 +146,7 @@ public final class Insomniac {
 		autoStopTimer?.cancel()
 		if wasActive {
 			recordActivationEnd()
+			onSessionEnded?()
 		}
 	}
 

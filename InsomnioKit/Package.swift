@@ -61,7 +61,17 @@ let package = Package(
 		),
 		.testTarget(
 			name: "AutomationTests",
-			dependencies: ["Automation", "AppRulesTesting", "Insomniac", "InsomniacTesting", "ScheduleTesting", "TestSupport", "TimerSchedulerTesting"],
+			dependencies: [
+				"Automation",
+				"AppRulesTesting",
+				"AutoStop",
+				"AutoStopTesting",
+				"Insomniac",
+				"InsomniacTesting",
+				"ScheduleTesting",
+				"TestSupport",
+				"TimerSchedulerTesting",
+			],
 		),
 		.testTarget(name: "ShortcutTests", dependencies: ["Shortcut", "ShortcutTesting", "TestSupport"]),
 	],

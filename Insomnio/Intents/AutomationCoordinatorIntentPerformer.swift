@@ -1,5 +1,5 @@
 //
-//  Copyright © 2026 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
+//  Copyright © 2027 Jesús Alfredo Hernández Alarcón. Licensed under the MIT license.
 //
 
 import AutoStop
@@ -8,10 +8,7 @@ import Insomniac
 /// Concrete `InsomnioIntentPerformer` that routes App Intent actions to the
 /// shared `Insomniac` model.
 ///
-/// Intents are treated as manual user input: `start` and `stop` invoke
-/// `Insomniac.toggle(from: .shortcutsIntent)` when a state change is required so the
-/// `AutomationCoordinator`'s `onToggle` hook registers a manual override and
-/// does not immediately revert the user's intent on the next evaluation tick.
+/// Intents count as manual input, so automation does not undo them while a rule is active.
 @MainActor
 final class AutomationCoordinatorIntentPerformer: InsomnioIntentPerformer {
 	private let insomniac: Insomniac
